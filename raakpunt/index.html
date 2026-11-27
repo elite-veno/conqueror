@@ -199,6 +199,29 @@ header { border-bottom: 1px solid var(--line) }
 .icon-btn.muted svg .wave { display: none }
 .icon-btn.muted svg .slash { display: inline }
 .icon-btn svg .slash { display: none }
+.callout { white-space: normal; max-width: 92%; text-align: center; line-height: 1.05; text-wrap: balance }
+.gemline { margin-top: 12px; display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 14px; flex-wrap: wrap }
+.gemline span { color: var(--muted) }
+.gemline b { font-family: var(--mono) }
+details.all { margin-top: 10px }
+details.all summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 6px 0 }
+details.all h4 { margin: 12px 0 0; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--tc) }
+details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) }
+
+/* One in a Dartillion: a deliberately dark, single-look overlay in every theme */
+.jackpot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(40, 20, 60, .82), rgba(6, 6, 12, .95)); overflow: hidden; cursor: pointer; padding: 16px }
+.jackpot .rays { position: absolute; left: 50%; top: 42%; width: 220vmax; height: 220vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255, 210, 110, .2) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 6%, transparent 45%); mask: radial-gradient(circle, #000 6%, transparent 45%); animation: rays 9s linear infinite }
+@keyframes rays { to { transform: translate(-50%, -50%) rotate(360deg) } }
+.jackpot .inner { position: relative; text-align: center; color: #fff }
+.jackpot .gem { width: 120px; height: 120px; margin: 0 auto; display: block; filter: drop-shadow(0 0 28px rgba(120, 210, 255, .85)) }
+.jackpot .small { font-family: var(--mono); letter-spacing: .35em; text-transform: uppercase; font-size: 14px; color: #ffd978; margin-top: 14px }
+.jackpot .big { font-family: var(--display); font-weight: 800; font-size: clamp(38px, 12vw, 84px); line-height: 1; letter-spacing: -0.01em; margin-top: 4px; white-space: nowrap }
+.jackpot .big span { display: inline-block; background: linear-gradient(180deg, #fff6d0, #ffc93c 55%, #e0861a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35)) }
+.jackpot .ans { margin-top: 16px; font-family: var(--mono); font-size: 17px; color: #fff }
+.jackpot .jp { font-family: var(--display); font-weight: 800; font-size: 44px; color: #ffd978; margin-top: 2px }
+.jackpot .tap { margin-top: 18px; font-size: 12px; color: rgba(255, 255, 255, .55) }
+.whiteflash { position: fixed; inset: 0; background: #fff; z-index: 61; pointer-events: none }
+.rain { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 @media (max-width: 420px) { .btn { padding: 0 14px } .score .pts { font-size: 44px } }
 </style>
@@ -238,8 +261,9 @@ header { border-bottom: 1px solid var(--line) }
   </ul>
   <h3>Rare: name what nobody else names</h3>
   <ul>
-    <li>You have 25 seconds to give one correct answer. A wrong answer doesn't end the question, but the clock keeps running.</li>
-    <li>Each correct answer has a rarity:
+    <li>These are open questions: think of something nobody else would say. You have 30 seconds to give one correct answer. A wrong answer doesn't end the question, but the clock keeps running.</li>
+    <li>Each question has exactly one <b>One in a Dartillion</b> answer, worth 100. Find it and the board goes wild.</li>
+    <li>Every other correct answer has a rarity:
       <div class="tiers" id="helpTiers"></div></li>
     <li>Made a typo? When you press Enter and your answer is close to a real option, you'll be asked whether you meant that.</li>
   </ul>
@@ -275,8 +299,8 @@ header { border-bottom: 1px solid var(--line) }
   "use strict";
   const EPOCH = new Date(2026, 10, 1); // 1 November 2026 = round #1
   const PLAN = ["est", "rar", "est", "est", "rar", "est"];
-  const RAR_SECONDS = 25, KEY = "raakpunt:en:v2";
-  const TIERS = { 10: ["Common", "--t10", "⚪"], 30: ["Known", "--t30", "🔵"], 60: ["Sharp", "--t60", "🟣"], 85: ["Rare", "--t85", "🟠"], 100: ["Bullseye", "--t100", "💎"] };
+  const RAR_SECONDS = 30, KEY = "raakpunt:en:v3";
+  const TIERS = { 10: ["Common", "--t10", "⚪"], 30: ["Known", "--t30", "🔵"], 60: ["Sharp", "--t60", "🟣"], 85: ["Rare", "--t85", "🟠"], 100: ["One in a Dartillion", "--t100", "💎"] };
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: Math.abs(n) < 100 ? 3 : 0 }).format(n);
@@ -335,7 +359,7 @@ header { border-bottom: 1px solid var(--line) }
   const tierOf = (p) => TIERS[[100, 85, 60, 30, 10].find(t => p >= t) || 10];
 
   // ---------- recognizing answers ----------
-  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(the|a|an) /, "");
+  const norm = (s) => s.toLowerCase().replace(/\+/g, " plus ").replace(/#/g, " sharp ").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(the|a|an) /, "");
   const flat = (s) => norm(s).replace(/ /g, "");
   function lev(a, b) {
     if (Math.abs(a.length - b.length) > 3) return 9;
@@ -578,7 +602,7 @@ header { border-bottom: 1px solid var(--line) }
     stage.innerHTML = `<section class="round">${head("Rare")}
       <h1 class="q">${q.q}</h1><div class="unit">One answer. The rarer, the more points.</div>
       ${r.done ? `<div class="board-wrap" id="boardWrap">${board(r.pick != null ? { c: r.pts / 100 } : null)}</div>${rarResult(r, q)}` : `
-      <div class="timer" id="tm"><i id="tmb"></i></div><div class="secs"><span id="secs"></span><span>${q.list.length} correct answers</span></div>
+      <div class="timer" id="tm"><i id="tmb"></i></div><div class="secs"><span id="secs"></span><span>${q.list.length} answers on our list</span></div>
       <form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" placeholder="Your answer" aria-label="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false"></div><button class="btn" id="go">Throw</button></form>
       <div id="sg"></div><div class="msg" id="msg"></div>`}
       </section>`;
@@ -590,8 +614,9 @@ header { border-bottom: 1px solid var(--line) }
         box.style.visibility = "";
         countUp(box, r.pts, v => tierOf(Math.max(10, v))[1], v => tierOf(Math.max(10, v))[0], anim, () => {
           after.style.visibility = "";
-          if (anim && r.pts >= 60) callout($("#boardWrap"), tierOf(r.pts)[0] + "!", tierOf(r.pts)[1]);
-          if (anim && r.pts >= 85) burst();
+          if (anim && r.pts === 100) jackpot(q.list[r.pick][0]);
+          else if (anim && r.pts >= 60) callout($("#boardWrap"), tierOf(r.pts)[0] + "!", tierOf(r.pts)[1]);
+          if (anim && r.pts === 85) burst();
           bindNext();
         });
       });
@@ -614,7 +639,7 @@ header { border-bottom: 1px solid var(--line) }
       e.preventDefault();
       if (!inp.value.trim()) return;
       const m = matchRar(q, inp.value);
-      if (!m) return miss(`"${inp.value.trim()}" isn't on the list. Try something else.`);
+      if (!m) return miss(`"${inp.value.trim()}" isn't on our list. Try something else.`);
       if (m.reject) return miss(m.reject);
       if (m.suggest != null) {
         msg.textContent = "";
@@ -634,8 +659,11 @@ header { border-bottom: 1px solid var(--line) }
         <div><div class="kind">${p ? "Your answer" : "No answer"}</div><div class="answer">${p ? esc(p[0]) : "Time's up"}</div></div>
         <div class="score" id="scoreBox"><div class="pts">+0</div><span class="lab">Common</span></div></div>
       <div class="meter tiers5"><i></i></div>
-      <p>${p ? (p[1] === 100 ? "Almost nobody names this one." : p[1] >= 60 ? "Most people need a moment to think of this." : "This is what most people say.") : "Here are all the correct answers."}</p>
-      <div class="reveal">${sorted.map(([x, i]) => `<span class="${i === r.pick ? "me" : ""}" style="--tc:var(${TIERS[x[1]][1]})">${esc(x[0])}<b>${x[1]}</b></span>`).join("")}</div></div>
+      <p>${p ? (p[1] === 100 ? "You found the single rarest answer on our list." : p[1] >= 85 ? "Very few people come up with this one." : p[1] >= 60 ? "Most people need a moment to think of this." : "This is what most people say.") : "No answer this time."}</p>
+      ${p && p[1] === 100 ? "" : `<div class="gemline"><span>💎 One in a Dartillion</span><b>${esc(q.list.find(x => x[1] === 100)[0])}</b></div>`}
+      <details class="all"><summary>Show all ${q.list.length} answers</summary>
+      ${[100, 85, 60, 30, 10].map(t => { const xs = sorted.filter(([x]) => x[1] === t); return xs.length ? `<h4 style="--tc:var(${TIERS[t][1]})">${TIERS[t][0]} · ${t}</h4><div class="reveal">${xs.map(([x, i]) => `<span class="${i === r.pick ? "me" : ""}" style="--tc:var(${TIERS[t][1]})">${esc(x[0])}</span>`).join("")}</div>` : "" }).join("")}
+      </details></div>
       <div id="after">${nextButton()}</div>`;
   }
 
@@ -795,6 +823,12 @@ header { border-bottom: 1px solid var(--line) }
       if (v < 15) tone(260, .35, "sine", .12, 0, 140);
     }
   };
+  sfx.jackpot = () => {
+    [523, 659, 784, 1047, 1319, 1568, 2093].forEach((n, i) => tone(n, .22, "triangle", .12, i * .055));
+    [1047, 1319, 1568, 2093].forEach(n => tone(n, 1.1, "sine", .07, .45));
+    [262, 392].forEach(n => tone(n, 1.0, "triangle", .12, .45));
+    setTimeout(() => noise(.9, .08, 6000, 12000), 450);
+  };
   function syncSound() { $("#btnSound").classList.toggle("muted", !!store.mute) }
 
   // ---------- impact effects ----------
@@ -828,6 +862,48 @@ header { border-bottom: 1px solid var(--line) }
       { transform: "translate(-50%,-50%) scale(1) rotate(-3deg)", opacity: 1, offset: .82 },
       { transform: "translate(-50%,-90%) scale(.9) rotate(-3deg)", opacity: 0 }
     ], { duration: 1700, easing: "ease-out" }).onfinish = () => el.remove();
+  }
+
+  // ---------- One in a Dartillion ----------
+  function jackpot(answer) {
+    const word = "DARTILLION";
+    const el = document.createElement("div");
+    el.className = "jackpot"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "One in a Dartillion");
+    el.innerHTML = `<div class="rays"></div><div class="inner">
+      <svg class="gem" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18,36 34,14 66,14 82,36 50,92" fill="#7fd3ff"/><polygon points="18,36 34,14 50,36" fill="#c4ecff"/><polygon points="50,36 66,14 82,36" fill="#5ab8f0"/><polygon points="34,14 66,14 50,36" fill="#eefaff"/><polygon points="18,36 50,36 50,92" fill="#3d9be0"/><polygon points="50,36 82,36 50,92" fill="#2a7cc4"/><polygon points="38,22 44,18 42,28" fill="#fff" opacity=".9"/></svg>
+      <div class="small">One in a</div><div class="big">${[...word].map(c => `<span>${c}</span>`).join("")}</div>
+      <div class="ans">${esc(answer)}</div><div class="jp">+100</div><div class="tap">Tap to continue</div></div>`;
+    document.body.appendChild(el);
+    sfx.jackpot();
+    try { navigator.vibrate && navigator.vibrate([40, 60, 40, 60, 140]) } catch (e) {}
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350 }); a.onfinish = () => el.remove() };
+    el.onclick = close; setTimeout(close, 4200);
+    if (reduced()) return;
+    const fl = document.createElement("div"); fl.className = "whiteflash"; document.body.appendChild(fl);
+    fl.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 450, easing: "ease-out" }).onfinish = () => fl.remove();
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    el.querySelector(".gem").animate([
+      { transform: "scale(0) rotate(-200deg)" }, { transform: "scale(1.3) rotate(12deg)", offset: .6 }, { transform: "scale(1) rotate(0)" }
+    ], { duration: 750, delay: 120, easing: "cubic-bezier(.2,.9,.3,1.2)", fill: "backwards" });
+    el.querySelector(".gem").animate([{ transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 1400, delay: 900, iterations: Infinity, easing: "ease-in-out" });
+    el.querySelector(".small").animate([{ opacity: 0, transform: "translateY(10px)", letterSpacing: "1em" }, { opacity: 1, transform: "none", letterSpacing: ".35em" }], { duration: 450, delay: 380, fill: "backwards", easing: "ease-out" });
+    el.querySelectorAll(".big span").forEach((s, i) => s.animate([
+      { transform: "translateY(-140px) rotate(-35deg) scale(.4)", opacity: 0 },
+      { transform: "translateY(12px) rotate(6deg) scale(1.15)", opacity: 1, offset: .65 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 520, delay: 520 + i * 65, fill: "backwards", easing: "cubic-bezier(.3,1.4,.5,1)" }));
+    el.querySelector(".big").animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 900, delay: 1300, iterations: 3, easing: "ease-in-out" });
+    [".ans", ".jp", ".tap"].forEach((sel, i) => el.querySelector(sel).animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.1)", offset: .7 }, { opacity: 1, transform: "none" }], { duration: 420, delay: 1250 + i * 160, fill: "backwards", easing: "ease-out" }));
+    const cols = ["#ffd978", "#ffc93c", "#7fd3ff", "#ff6b8a", "#8affc1", "#c79bff", "#ffffff"];
+    for (let i = 0; i < 140; i++) {
+      const c = document.createElement("i"); c.className = "rain";
+      c.style.left = Math.random() * 100 + "%"; c.style.background = cols[i % cols.length];
+      el.appendChild(c);
+      const drift = (Math.random() - .5) * 200, h = innerHeight + 60;
+      c.animate([{ transform: `translate(0,0) rotate(0deg)` }, { transform: `translate(${drift}px, ${h}px) rotate(${(Math.random() - .5) * 1440}deg)` }], { duration: 1800 + Math.random() * 1800, delay: 300 + Math.random() * 1400, easing: "cubic-bezier(.3,.1,.6,1)", fill: "backwards" });
+    }
+    setTimeout(burst, 500);
   }
 
   // ---------- start ----------
