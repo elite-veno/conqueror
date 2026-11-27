@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: één smalle speelkolom; het dartbord is het middelpunt, invoer en worpen eronder. */
+/* Layout: one narrow play column; the dartboard is the centerpiece, input and result below it. */
 :root {
-  --bg: #e9ece6;        /* krijtgroen-grijs */
+  --bg: #e9ece6;
   --panel: #f7f8f4;
   --ink: #1b2420;
   --muted: #5d6a63;
@@ -19,7 +19,8 @@
   --red: #c4343c;
   --green: #1d7a50;
   --sisal: #e8dcc0;
-  --hot: #d9472b; --warm: #e8a13a; --lukewarm: #d6c34a; --cool: #4c8fc4; --cold: #8a979f;
+  --steel: #9aa5ad;
+  --hot: #d9472b; --warm: #e8a13a; --lukewarm: #c9b43a; --cool: #4c8fc4; --cold: #8a979f;
   --t10: #8a979f; --t30: #3f88c5; --t60: #7b54c7; --t85: #e07b25; --t100: #c4343c;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
@@ -27,12 +28,12 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #121815; --panel: #1b2420; --ink: #e8ede9; --muted: #95a39b; --line: #2e3a34;
-  --red: #e0545b; --green: #36a872; --sisal: #3a3426;
+  --red: #e0545b; --green: #36a872; --sisal: #3a3426; --steel: #c4ccd2;
   --cold: #6f7c84; --t10: #8f9ca4;
   color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #121815; --panel: #1b2420; --ink: #e8ede9; --muted: #95a39b; --line: #2e3a34;
-  --red: #e0545b; --green: #36a872; --sisal: #3a3426;
+  --red: #e0545b; --green: #36a872; --sisal: #3a3426; --steel: #c4ccd2;
   --cold: #6f7c84; --t10: #8f9ca4;
   color-scheme: dark }
 
@@ -53,13 +54,23 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .icon-btn:hover { background: var(--panel) }
 .icon-btn svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line) }
+.modes button { border: 0; background: transparent; border-radius: 9px; padding: 9px 8px; font-weight: 600; font-size: 15px; color: var(--muted) }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.modes button small { font-weight: 500; font-family: var(--mono); font-size: 11px; opacity: .8; margin-left: 4px }
+
 .banner { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--sisal); font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
 .banner button { border: 0; background: none; text-decoration: underline; font-weight: 600; padding: 0 }
 
-.pips { display: flex; gap: 6px; margin-top: 16px }
-.pip { flex: 1; height: 30px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); background: transparent; transition: background .2s }
+.pips { display: flex; gap: 6px; margin-top: 14px }
+.pip { flex: 1; height: 30px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); transition: background .3s }
 .pip.cur { border-color: var(--ink); color: var(--ink) }
 .pip.done { color: #fff; border-color: transparent }
+.runbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-family: var(--mono); font-size: 13px; color: var(--muted); flex-wrap: wrap }
+.runbar b { color: var(--ink); font-size: 15px }
+.runbar .trail { display: flex; gap: 3px; flex-wrap: wrap }
+.runbar .trail i { width: 12px; height: 12px; border-radius: 3px; display: block }
+.runbar button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 4px 10px; font-family: var(--body); font-size: 13px; font-weight: 600 }
 
 .round { margin-top: 18px }
 .kind { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px }
@@ -67,34 +78,34 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 h1.q { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 6vw, 32px); line-height: 1.15; letter-spacing: -0.015em; margin: 8px 0 4px; text-wrap: balance }
 .unit { color: var(--muted); font-size: 15px }
 
-.board-wrap { position: relative; display: grid; place-items: center; margin: 14px auto 4px; width: min(300px, 78vw); max-width: 100% }
-.board-wrap svg { width: 100%; height: auto; display: block; overflow: visible }
-.board-wrap.pulse svg { animation: pulse .6s ease-out }
-@keyframes pulse { 0% { transform: scale(1) } 35% { transform: scale(1.04) } 100% { transform: scale(1) } }
-.hit { transition: transform .4s cubic-bezier(.2,1.4,.4,1) }
+.board-wrap { position: relative; margin: 14px auto 4px; width: min(300px, 78vw); max-width: 100%; aspect-ratio: 1 }
+.board-wrap > svg { width: 100%; height: 100%; display: block; overflow: visible }
+.board-wrap.thud > svg { animation: thud .35s ease-out }
+@keyframes thud { 0% { transform: scale(1) } 30% { transform: scale(.975) translate(-1px, 1px) } 100% { transform: scale(1) } }
+.ring-flash { animation: flash 1s ease-out forwards }
+@keyframes flash { 0% { opacity: .95 } 100% { opacity: 0 } }
+.dart { position: absolute; width: 38%; height: 0; transform-origin: 0 0; pointer-events: none; z-index: 2 }
+.dart svg { display: block; width: 100%; height: auto; transform: translateY(-50%); filter: drop-shadow(2px 4px 3px rgba(0,0,0,.35)) }
 
 form.guess { display: flex; gap: 8px; margin-top: 14px }
-.field { flex: 1; min-width: 0; position: relative }
+.field { flex: 1; min-width: 0 }
 .field input { width: 100%; height: 54px; border: 2px solid var(--ink); border-radius: 10px; background: var(--panel); color: var(--ink); font-family: var(--mono); font-size: 20px; font-weight: 700; padding: 0 14px }
-.field input:disabled { opacity: .5 }
-.preview { font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 18px; margin-top: 4px; padding-left: 4px }
 .btn { height: 54px; padding: 0 20px; border-radius: 10px; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); font-weight: 600; font-size: 16px; white-space: nowrap }
 .btn:disabled { opacity: .4; cursor: default }
 .btn.ghost { background: transparent; color: var(--ink) }
+.btn.small { height: 40px; padding: 0 14px; font-size: 15px }
 .btn.full { width: 100% }
 .shake { animation: shake .35s }
 @keyframes shake { 20%,60% { transform: translateX(-6px) } 40%,80% { transform: translateX(6px) } }
+.hint { font-size: 13px; color: var(--muted); margin-top: 8px }
 
-.throws { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px }
-.throw { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--panel); border-left: 6px solid var(--c, var(--line)) }
-.throw .n { font-family: var(--mono); font-size: 12px; color: var(--muted) }
-.throw .v { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0 }
-.throw .dir { font-size: 13px; font-weight: 600; white-space: nowrap }
-.throw .pct { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--c); white-space: nowrap; text-align: right; min-width: 92px }
-.left { font-size: 13px; color: var(--muted); margin-top: 8px }
+.suggest { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--panel); border: 2px dashed var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.suggest span { font-size: 15px }
+.suggest b { font-family: var(--mono) }
+.suggest .opts { display: flex; gap: 6px; flex-wrap: wrap }
 
 .timer { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: 14px }
-.timer i { display: block; height: 100%; background: var(--green); transform-origin: left; }
+.timer i { display: block; height: 100%; background: var(--green); transform-origin: left }
 .timer.low i { background: var(--red) }
 .secs { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between }
 .tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px }
@@ -102,16 +113,21 @@ form.guess { display: flex; gap: 8px; margin-top: 14px }
 .msg { min-height: 24px; margin-top: 8px; font-size: 14px; color: var(--muted) }
 .msg.bad { color: var(--red) }
 
-.result { margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--panel); border: 2px solid var(--ink) }
-.result .big { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.1 }
-.result .answer { font-family: var(--mono); font-size: 22px; font-weight: 700 }
-.result p { margin: 8px 0 0; color: var(--muted) }
-.result .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.result { margin-top: 12px; padding: 16px; border-radius: 12px; background: var(--panel); border: 2px solid var(--ink) }
+.result .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap }
+.result .answer { font-family: var(--mono); font-size: 22px; font-weight: 700; overflow-wrap: anywhere }
+.result .yours { font-family: var(--mono); font-size: 14px; color: var(--muted) }
+.score { text-align: right; line-height: 1 }
+.score .pts { font-family: var(--display); font-size: 54px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--sc, var(--ink)); transition: color .15s }
+.score .lab { display: inline-block; margin-top: 6px; font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #fff; background: var(--sc, var(--ink)); padding: 3px 8px; border-radius: 999px; transition: background .15s }
+.meter { height: 12px; border-radius: 6px; margin-top: 12px; background: linear-gradient(90deg, var(--cold) 0 15%, var(--cool) 15% 40%, var(--lukewarm) 40% 65%, var(--warm) 65% 85%, var(--hot) 85% 98%, var(--red) 98%); position: relative; opacity: .9 }
+.meter.tiers5 { background: linear-gradient(90deg, var(--t10) 0 20%, var(--t30) 20% 40%, var(--t60) 40% 60%, var(--t85) 60% 80%, var(--t100) 80%) }
+.meter i { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; background: var(--ink); left: 0; transform: translateX(-50%); box-shadow: 0 0 0 2px var(--panel) }
+.result p { margin: 10px 0 0; color: var(--muted) }
 .reveal { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 12px }
 .reveal span { font-size: 13px; padding: 5px 8px; border-radius: 6px; background: var(--bg); border-left: 4px solid var(--tc); display: flex; justify-content: space-between; gap: 6px }
 .reveal span.me { outline: 2px solid var(--ink) }
 .reveal span b { font-family: var(--mono); font-size: 11px; color: var(--muted) }
-
 .next { margin-top: 14px }
 
 .summary h2 { font-family: var(--display); font-size: 22px; margin: 18px 0 0 }
@@ -154,12 +170,7 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
 .toast.on { opacity: 1; transform: translate(-50%, 0) }
 .spark { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 40 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
-@media (max-width: 420px) {
-  .throw { grid-template-columns: 22px 1fr auto; }
-  .throw .dir { grid-column: 2; grid-row: 2; font-size: 12px }
-  .throw .pct { grid-row: 1 / span 2; grid-column: 3; min-width: 0 }
-  .btn { padding: 0 14px }
-}
+@media (max-width: 420px) { .btn { padding: 0 14px } .score .pts { font-size: 44px } }
 </style>
 
 </head>
@@ -171,53 +182,57 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
       <div>Raakpunt<small id="dayLabel">#—</small></div>
     </div>
     <div class="tools">
-      <button class="icon-btn" id="btnArchive" title="Archief en oefenen" aria-label="Archief en oefenen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></button>
-      <button class="icon-btn" id="btnStats" title="Statistieken" aria-label="Statistieken"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
-      <button class="icon-btn" id="btnHelp" title="Uitleg" aria-label="Uitleg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01"/></svg></button>
+      <button class="icon-btn" id="btnArchive" title="Archive" aria-label="Archive"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></button>
+      <button class="icon-btn" id="btnStats" title="Statistics" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="icon-btn" id="btnHelp" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01"/></svg></button>
     </div>
   </header>
+  <div class="modes" role="group" aria-label="Game mode">
+    <button id="modeDaily" aria-pressed="true">Daily <small>6 questions</small></button>
+    <button id="modeUnl" aria-pressed="false">Unlimited <small>∞</small></button>
+  </div>
   <div id="banner"></div>
-  <div class="pips" id="pips"></div>
+  <div id="progress"></div>
   <main id="stage"></main>
 </div>
 
 <dialog id="dlgHelp"><div class="dlg">
-  <div class="dlg-head"><h2>Zo speel je</h2><button class="icon-btn" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p>Elke dag zes nieuwe vragen, voor iedereen dezelfde. Om middernacht komt er een nieuwe ronde.</p>
-  <h3>Schatten: zo dicht mogelijk bij</h3>
+  <div class="dlg-head"><h2>How to play</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>Every day there are six new questions, the same for everyone. A new round starts at midnight. Want more? Switch to <b>Unlimited</b> and keep going as long as you like.</p>
+  <h3>Estimate: get as close as you can</h3>
   <ul>
-    <li>Je hebt 5 worpen. Na elke worp zie je of het antwoord <b>hoger</b> of <b>lager</b> ligt, en hoe dichtbij je zit.</li>
-    <li>Hoe dichter bij de roos, hoe meer punten (max 100). Elke extra worp kost 10 punten; je beste worp telt.</li>
-    <li>Raak je de roos (98% of beter), dan stopt de vraag meteen.</li>
-    <li>Je mag typen als <code>2,5 miljoen</code>, <code>3k</code>, <code>1.200</code> of <code>8 mld</code>.</li>
+    <li>You get <b>one throw</b>. Your first guess is your final guess.</li>
+    <li>The closer you land to the bullseye, the more points you score, up to 100.</li>
+    <li>You can type things like <code>2.5 million</code>, <code>3k</code>, <code>1,200</code> or <code>8bn</code>.</li>
   </ul>
-  <h3>Zeldzaam: noem iets dat niemand noemt</h3>
+  <h3>Rare: name what nobody else names</h3>
   <ul>
-    <li>Je krijgt 25 seconden voor één goed antwoord. Een fout antwoord kost geen tijdstraf, maar de klok loopt door.</li>
-    <li>Elk goed antwoord heeft een zeldzaamheid:
+    <li>You have 25 seconds to give one correct answer. A wrong answer doesn't end the question, but the clock keeps running.</li>
+    <li>Each correct answer has a rarity:
       <div class="tiers" id="helpTiers"></div></li>
-    <li>Na afloop zie je de hele lijst.</li>
+    <li>Made a typo? When you press Enter and your answer is close to a real option, you'll be asked whether you meant that.</li>
   </ul>
-  <h3>Verder</h3>
+  <h3>More</h3>
   <ul>
-    <li>Je reeks groeit als je elke dag de ronde van die dag afmaakt.</li>
-    <li>Gemiste dagen speel je terug in het archief; die tellen niet mee voor je reeks.</li>
-    <li>In de oefenmodus krijg je willekeurige vragen, zonder dat het meetelt.</li>
+    <li>Your streak grows when you finish each day's round on that day.</li>
+    <li>Replay missed days from the archive; they don't count toward your streak.</li>
   </ul>
-  <button class="btn full" data-close style="margin-top:12px">Spelen</button>
+  <button class="btn full" data-close style="margin-top:12px">Play</button>
 </div></dialog>
 
 <dialog id="dlgStats"><div class="dlg">
-  <div class="dlg-head"><h2>Statistieken</h2><button class="icon-btn" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-head"><h2>Statistics</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h3>Daily</h3>
   <div class="stats" id="statGrid"></div>
-  <h3>Verdeling van je dagscores</h3>
+  <h3>Your daily scores</h3>
   <div class="hist" id="hist"></div>
+  <h3>Unlimited</h3>
+  <div class="stats" id="statUnl"></div>
 </div></dialog>
 
 <dialog id="dlgArchive"><div class="dlg">
-  <div class="dlg-head"><h2>Archief</h2><button class="icon-btn" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p>Speel een eerdere dag terug, of oefen met willekeurige vragen.</p>
-  <button class="btn full" id="btnPractice">Oefenronde starten</button>
+  <div class="dlg-head"><h2>Archive</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>Replay an earlier day. Archive rounds don't count toward your streak.</p>
   <ul class="archive" id="archiveList"></ul>
 </div></dialog>
 
@@ -227,25 +242,27 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
 <script>
 (() => {
   "use strict";
-  const EPOCH = new Date(2026, 10, 1); // 1 november 2026 = ronde #1
+  const EPOCH = new Date(2026, 10, 1); // 1 November 2026 = round #1
   const PLAN = ["est", "rar", "est", "est", "rar", "est"];
-  const MAX_GUESSES = 5, RAR_SECONDS = 25, KEY = "raakpunt:v1";
-  const TIERS = { 10: ["Gewoon", "--t10", "⚪"], 30: ["Bekend", "--t30", "🔵"], 60: ["Scherp", "--t60", "🟣"], 85: ["Zeldzaam", "--t85", "🟠"], 100: ["Raakpunt", "--t100", "💎"] };
+  const RAR_SECONDS = 25, KEY = "raakpunt:en:v2";
+  const TIERS = { 10: ["Common", "--t10", "⚪"], 30: ["Known", "--t30", "🔵"], 60: ["Sharp", "--t60", "🟣"], 85: ["Rare", "--t85", "🟠"], 100: ["Bullseye", "--t100", "💎"] };
   const $ = (s, el = document) => el.querySelector(s);
-  const fmt = (n) => new Intl.NumberFormat("nl-NL", { maximumFractionDigits: n < 100 ? 3 : 0 }).format(n);
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: Math.abs(n) < 100 ? 3 : 0 }).format(n);
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- opslag ----------
+  // ---------- storage ----------
   let store;
-  function load() { try { store = JSON.parse(localStorage.getItem(KEY)) || null } catch (e) { store = null } if (!store || !store.days) store = { days: {}, seenHelp: false } }
+  function load() { try { store = JSON.parse(localStorage.getItem(KEY)) || null } catch (e) { store = null } if (!store || !store.days) store = { days: {}, seenHelp: false }; store.unl = store.unl || { answered: 0, total: 0, bestRun: 0, run: null } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch (e) {} }
 
-  // ---------- datum ----------
+  // ---------- dates ----------
   const dkey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const dayIndex = (d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5);
   const fromIndex = (i) => new Date(EPOCH.getFullYear(), EPOCH.getMonth(), EPOCH.getDate() + i);
   const todayIdx = () => dayIndex(new Date());
 
-  // ---------- willekeur met zaadje ----------
+  // ---------- seeded randomness ----------
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
   function perm(n, seed) { const r = rng(seed), p = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]] } return p }
   function pick(bank, perDay, day, salt) { const out = []; for (let i = 0; i < perDay; i++) { const p = day * perDay + i, c = Math.floor(p / bank.length); out.push(perm(bank.length, salt + c * 7919)[p % bank.length]) } return out }
@@ -253,66 +270,79 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     const e = pick(EST, 4, day, 1013), r = pick(RAR, 2, day, 5051); let ei = 0, ri = 0;
     return PLAN.map(k => k === "est" ? { k, i: e[ei++] } : { k, i: r[ri++] });
   }
-  function randomPlan() {
-    const e = perm(EST.length, Date.now() & 0xffffff), r = perm(RAR.length, (Date.now() >> 3) & 0xffffff); let ei = 0, ri = 0;
-    return PLAN.map(k => k === "est" ? { k, i: e[ei++] } : { k, i: r[ri++] });
-  }
 
-  // ---------- getallen lezen ----------
-  function parseNum(raw) {
-    let s = String(raw).toLowerCase().trim().replace(/\s+/g, " ");
-    if (!s) return NaN;
+  // ---------- reading numbers ----------
+  // Returns { n }, or { n, alt } when the input could mean two things (e.g. "2,5" with a European decimal comma).
+  function parseNum(raw, unit = "") {
+    let s = String(raw).toLowerCase().trim();
+    if (!s) return null;
     let mult = 1;
-    const words = [[/(miljard|mld|mrd)$/, 1e9], [/(miljoen|mln)$/, 1e6], [/(duizend|k)$/, 1e3]];
-    for (const [re, m] of words) { if (re.test(s)) { mult = m; s = s.replace(re, "").trim(); break } }
-    s = s.replace(/\s/g, "").replace(/[^0-9.,\-]/g, "");
-    if (!/\d/.test(s)) return NaN;
-    if (s.includes(".") && s.includes(",")) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
-    else if (s.includes(",")) s = (s.match(/,/g) || []).length > 1 ? s.replace(/,/g, "") : s.replace(",", ".");
-    else if (s.includes(".")) { if (/^-?\d{1,3}(\.\d{3})+$/.test(s) && mult === 1) s = s.replace(/\./g, "") }
+    const lengthUnit = /meter|^km$|m\/s/.test(unit);
+    const words = [[/\s*(billion|bn|b)$/, 1e9], [lengthUnit ? /\s*(million|mn|mil)$/ : /\s*(million|mn|mil|m)$/, 1e6], [/\s*(thousand|k)$/, 1e3]];
+    for (const [re, m] of words) if (re.test(s)) { mult = m; s = s.replace(re, ""); break }
+    s = s.replace(/[\s_']/g, "").replace(/[^0-9.,\-]/g, "");
+    if (!/\d/.test(s)) return null;
+    let alt = null;
+    if (s.includes(".") && s.includes(",")) s = s.lastIndexOf(".") > s.lastIndexOf(",") ? s.replace(/,/g, "") : s.replace(/\./g, "").replace(",", ".");
+    else if (s.includes(",")) {
+      const one = (s.match(/,/g) || []).length === 1;
+      if (one && !/,\d{3}$/.test(s)) { alt = Number(s.replace(",", "")) * mult; s = s.replace(",", ".") }
+      else s = s.replace(/,/g, "");
+    } else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
     const n = Number(s) * mult;
-    return Number.isFinite(n) ? n : NaN;
+    if (!Number.isFinite(n)) return null;
+    return alt != null && Number.isFinite(alt) && alt !== n ? { n, alt } : { n };
   }
 
-  // ---------- score ----------
+  // ---------- scoring ----------
   function closeness(q, g) {
     if (q.scale === "abs") return Math.max(0, 1 - Math.abs(g - q.a) / q.tol);
     if (g <= 0) return 0;
     return Math.max(0, 1 - Math.abs(Math.log(g / q.a)) / Math.log(q.f));
   }
-  const heat = (c) => c >= .98 ? ["Roos!", "--red", "🎯"] : c >= .85 ? ["Gloeiend", "--hot", "🔥"] : c >= .65 ? ["Heet", "--warm", "🟧"] : c >= .40 ? ["Warm", "--lukewarm", "🟨"] : c >= .15 ? ["Lauw", "--cool", "🟦"] : ["Koud", "--cold", "⬜"];
-  const guessPts = (c, i) => Math.max(0, Math.round(c * 100) - 10 * i);
+  const heat = (c) => c >= .98 ? ["Bullseye", "--red", "🎯"] : c >= .85 ? ["Scorching", "--hot", "🔥"] : c >= .65 ? ["Hot", "--warm", "🟧"] : c >= .40 ? ["Warm", "--lukewarm", "🟨"] : c >= .15 ? ["Tepid", "--cool", "🟦"] : ["Cold", "--cold", "⬜"];
+  const tierOf = (p) => TIERS[[100, 85, 60, 30, 10].find(t => p >= t) || 10];
 
-  // ---------- antwoorden herkennen ----------
-  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(de|het|een|the) /, "");
+  // ---------- recognizing answers ----------
+  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(the|a|an) /, "");
   const flat = (s) => norm(s).replace(/ /g, "");
   function lev(a, b) {
-    if (Math.abs(a.length - b.length) > 2) return 9;
+    if (Math.abs(a.length - b.length) > 3) return 9;
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= b.length; j++) d[0][j] = j;
     for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   }
-  const near = (x, a) => x === a || (a.length >= 5 && lev(x, a) <= (a.length >= 9 ? 2 : 1));
+  const allowed = (len) => len >= 9 ? 3 : len >= 6 ? 2 : len >= 4 ? 1 : 0;
+  // exact -> { i }; known wrong answer -> { reject }; close to a real option -> { suggest: i }
   function matchRar(q, input) {
     const x = flat(input), xs = norm(input);
     if (!x) return null;
-    for (const [k, why] of Object.entries(q.reject || {})) if (near(x, flat(k))) return { reject: why };
-    // eerst exacte treffers, dan tikfouten
-    for (const pass of [0, 1]) for (let i = 0; i < q.list.length; i++) {
+    const rejects = Object.entries(q.reject || {});
+    for (const [k, why] of rejects) if (x === flat(k)) return { reject: why };
+    for (let i = 0; i < q.list.length; i++) {
       const [name, , aliases = []] = q.list[i];
       for (const al of [name, ...aliases]) {
         if (al.startsWith("*")) { if (xs.includes(norm(al.slice(1)))) return { i }; continue }
-        const a = flat(al);
-        if (pass === 0 ? x === a : near(x, a)) return { i };
+        if (x === flat(al)) return { i };
       }
     }
-    return null;
+    let best = null;
+    for (let i = 0; i < q.list.length; i++) {
+      const [name, , aliases = []] = q.list[i];
+      for (const al of [name, ...aliases]) {
+        const a = flat(al.replace(/^\*/, "")), d = lev(x, a);
+        if (d <= allowed(a.length) && (!best || d < best.dist)) best = { suggest: i, dist: d };
+      }
+    }
+    for (const [k, why] of rejects) { const a = flat(k), d = lev(x, a); if (d <= allowed(a.length) && (!best || d < best.dist)) return { reject: why } }
+    return best;
   }
 
-  // ---------- spelstatus ----------
-  let game = null, timerRAF = 0;
-  function newRec(plan) { return { plan, cur: 0, rounds: plan.map(p => ({ k: p.k, i: p.i, guesses: [], pts: 0, done: false, pick: null, start: 0 })), done: false, score: 0 } }
+  // ---------- game state ----------
+  let game = null, timerRAF = 0, animateNext = false;
+  const newRound = (p) => ({ k: p.k, i: p.i, guess: null, pts: 0, done: false, pick: null, start: 0 });
+  function newRec(plan) { return { plan, cur: 0, rounds: plan.map(newRound), done: false, score: 0 } }
   function startDaily(day, live) {
     const key = dkey(fromIndex(day));
     let rec = store.days[key];
@@ -320,194 +350,326 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     game = { mode: day === todayIdx() ? "daily" : "archive", day, key, rec };
     render();
   }
-  function startPractice() { game = { mode: "practice", day: null, key: null, rec: newRec(randomPlan()) }; render() }
-  const persist = () => { if (game.mode !== "practice") save() };
+  function nextUnlimitedRound(run) {
+    const n = run.rounds.length, k = n % 3 === 1 ? "rar" : "est", bank = k === "est" ? EST : RAR;
+    const recent = new Set(run.rounds.filter(r => r.k === k).slice(-Math.floor(bank.length * .7)).map(r => r.i));
+    const pool = [...bank.keys()].filter(i => !recent.has(i));
+    return newRound({ k, i: pool[Math.floor(Math.random() * pool.length)] });
+  }
+  function startUnlimited(fresh) {
+    if (fresh || !store.unl.run) { store.unl.run = { rounds: [], cur: 0, done: false, score: 0 }; store.unl.run.rounds.push(nextUnlimitedRound(store.unl.run)); save() }
+    game = { mode: "unlimited", rec: store.unl.run };
+    render();
+  }
+  const isUnl = () => game.mode === "unlimited";
 
-  // ---------- weergave ----------
+  // ---------- rendering ----------
   const stage = $("#stage");
   function render() {
     cancelAnimationFrame(timerRAF);
     const { rec } = game;
-    $("#dayLabel").textContent = game.mode === "practice" ? "Oefenronde" : "#" + (game.day + 1) + " · " + fromIndex(game.day).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+    $("#modeDaily").setAttribute("aria-pressed", String(!isUnl()));
+    $("#modeUnl").setAttribute("aria-pressed", String(isUnl()));
+    $("#dayLabel").textContent = isUnl() ? "Unlimited" : "#" + (game.day + 1) + " · " + fromIndex(game.day).toLocaleDateString("en-US", { month: "long", day: "numeric" });
     const b = $("#banner");
-    b.innerHTML = game.mode === "daily" ? "" : `<div class="banner"><span>${game.mode === "practice" ? "Oefenronde: telt niet mee." : "Archiefronde: telt niet mee voor je reeks."}</span><button id="toToday">Terug naar vandaag</button></div>`;
-    if (game.mode !== "daily") $("#toToday").onclick = () => startDaily(todayIdx(), true);
-    renderPips();
+    b.innerHTML = game.mode === "archive" ? `<div class="banner"><span>Archive round: doesn't count toward your streak.</span><button id="toToday">Back to today</button></div>` : "";
+    if (game.mode === "archive") $("#toToday").onclick = () => startDaily(todayIdx(), true);
+    renderProgress();
     if (rec.done) return renderSummary();
     const r = rec.rounds[rec.cur];
     r.k === "est" ? renderEst(r) : renderRar(r);
   }
-  function renderPips() {
-    const { rec } = game;
-    $("#pips").innerHTML = rec.rounds.map((r, i) => {
+  const roundColor = (r) => r.k === "est" ? heat(r.pts / 100)[1] : r.pick != null ? tierOf(r.pts)[1] : "--cold";
+  function renderProgress() {
+    const { rec } = game, p = $("#progress");
+    if (isUnl()) {
+      const done = rec.rounds.filter(r => r.done), sum = done.reduce((s, r) => s + r.pts, 0);
+      p.innerHTML = `<div class="runbar"><span>${rec.done ? "Run over" : `Question <b>${rec.rounds.length}</b>`} · <b>${sum}</b> pts${done.length ? ` · avg <b>${Math.round(sum / done.length)}</b>` : ""}</span>
+        <span class="trail">${done.slice(-16).map(r => `<i style="background:var(${roundColor(r)})" title="${r.pts}"></i>`).join("")}</span>
+        ${rec.done ? "" : `<button id="endRun">${done.length ? "End run" : "Restart"}</button>`}</div>`;
+      const er = $("#endRun"); if (er) er.onclick = endRun;
+      return;
+    }
+    p.innerHTML = `<div class="pips">${rec.rounds.map((r, i) => {
       const cls = r.done ? "done" : i === rec.cur && !rec.done ? "cur" : "";
-      const col = r.done ? (r.k === "est" ? heat(r.pts / 100)[1] : r.pick != null ? TIERS[RAR[r.i].list[r.pick][1]][1] : "--cold") : "";
-      return `<div class="pip ${cls}" style="${col ? `background:var(${col})` : ""}" title="Vraag ${i + 1}">${r.done ? r.pts : i + 1}</div>`;
-    }).join("");
+      return `<div class="pip ${cls}" style="${r.done ? `background:var(${roundColor(r)})` : ""}" title="Question ${i + 1}">${r.done ? r.pts : i + 1}</div>`;
+    }).join("")}</div>`;
   }
-  const head = (r, label) => `<div class="kind"><span>Vraag ${game.rec.cur + 1} van 6 · <b>${label}</b></span><span>${game.rec.rounds.reduce((s, x) => s + x.pts, 0)} pt</span></div>`;
+  function head(label) {
+    if (isUnl()) return `<div class="kind"><span><b>${label}</b></span></div>`;
+    return `<div class="kind"><span>Question ${game.rec.cur + 1} of 6 · <b>${label}</b></span><span>${game.rec.rounds.reduce((s, x) => s + x.pts, 0)} pts</span></div>`;
+  }
 
-  // dartbord
-  const RINGS = [[1, "var(--ink)"], [.85, "var(--green)"], [.65, "var(--sisal)"], [.40, "var(--red)"], [.15, "var(--sisal)"], [0, "var(--green)"]];
+  // ---------- dartboard ----------
+  const BANDS = [0, .15, .40, .65, .85, .98];
   const radius = (c) => 100 * Math.pow(Math.max(0, 1 - c), .75);
-  function board(r, q) {
-    let s = `<svg viewBox="-112 -112 224 224" role="img" aria-label="Dartbord met je worpen">`;
-    s += `<circle r="108" fill="var(--ink)"/>`;
-    const bands = [0, .15, .40, .65, .85, .98];
+  function hitPoint(c, seed) {
+    const rad = c > 0 ? radius(c) * (c >= .98 ? .5 : 1) : 106;
+    const ang = (-150 + (seed * 47) % 120) * Math.PI / 180; // upper-left half, so the dart stays on screen
+    return [rad * Math.cos(ang), rad * Math.sin(ang)];
+  }
+  function board(hit) {
     const fills = ["var(--panel)", "var(--sisal)", "var(--panel)", "var(--sisal)", "var(--green)", "var(--red)"];
-    bands.forEach((c, i) => { s += `<circle r="${radius(c).toFixed(2)}" fill="${fills[i]}" stroke="var(--ink)" stroke-width="1"/>` });
-    for (let a = 0; a < 20; a++) { const t = a * Math.PI / 10; s += `<line x1="0" y1="0" x2="${(100 * Math.cos(t)).toFixed(1)}" y2="${(100 * Math.sin(t)).toFixed(1)}" stroke="var(--ink)" stroke-opacity=".12" stroke-width=".8"/>` }
+    let s = `<svg viewBox="-112 -112 224 224" role="img" aria-label="Dartboard">`;
+    s += `<circle r="110" fill="var(--ink)"/>`;
+    BANDS.forEach((c, i) => { s += `<circle r="${radius(c).toFixed(2)}" fill="${fills[i]}" stroke="var(--ink)" stroke-width="1"/>` });
+    for (let a = 0; a < 20; a++) { const t = a * Math.PI / 10 + Math.PI / 20; s += `<line x1="${(radius(.85) * Math.cos(t)).toFixed(1)}" y1="${(radius(.85) * Math.sin(t)).toFixed(1)}" x2="${(100 * Math.cos(t)).toFixed(1)}" y2="${(100 * Math.sin(t)).toFixed(1)}" stroke="var(--ink)" stroke-opacity=".18" stroke-width=".8"/>` }
     s += `<circle r="${radius(.98).toFixed(2)}" fill="var(--red)" stroke="var(--ink)" stroke-width="1"/>`;
-    r.guesses.forEach((g, i) => {
-      const c = closeness(q, g), rad = c > 0 ? radius(c) : 104, ang = (-90 + i * 137.5) * Math.PI / 180;
-      const x = rad * Math.cos(ang), y = rad * Math.sin(ang), last = i === r.guesses.length - 1;
-      s += `<g class="hit" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${last ? 8 : 6.5}" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text y="3.5" text-anchor="middle" font-size="${last ? 10 : 8.5}" font-family="var(--mono)" font-weight="700" fill="var(--bg)">${i + 1}</text></g>`;
-    });
+    if (hit && hit.c > 0) {
+      const lo = BANDS.filter(b => b <= hit.c).pop(), hi = BANDS.find(b => b > hit.c);
+      const rOut = radius(lo), rIn = hi != null ? radius(hi) : 0;
+      s += `<circle id="flash" r="${((rOut + rIn) / 2).toFixed(2)}" fill="none" stroke="var(--panel)" stroke-width="${Math.max(3, rOut - rIn).toFixed(2)}" opacity="0"/>`;
+    }
     return s + `</svg>`;
   }
+  const DART = `<svg viewBox="0 0 200 40" aria-hidden="true">
+    <path d="M0 20 L26 17 L26 23 Z" fill="var(--steel)"/>
+    <rect x="26" y="14" width="44" height="12" rx="3" fill="var(--ink)"/>
+    <path d="M30 14v12M36 14v12M42 14v12M48 14v12M54 14v12M60 14v12" stroke="var(--steel)" stroke-width="1.5" opacity=".7"/>
+    <rect x="70" y="17" width="70" height="6" rx="2" fill="var(--muted)"/>
+    <path d="M128 20 L158 2 L196 2 L178 20 L196 38 L158 38 Z" fill="var(--red)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M128 20 L196 20" stroke="var(--ink)" stroke-width="2"/></svg>`;
+  function placeDart(wrap, hit, animate, onLand) {
+    const [x, y] = hitPoint(hit.c, hit.seed);
+    const d = document.createElement("div");
+    d.className = "dart";
+    d.style.left = ((x + 112) / 224 * 100) + "%";
+    d.style.top = ((y + 112) / 224 * 100) + "%";
+    d.innerHTML = DART;
+    wrap.appendChild(d);
+    const rest = "rotate(-34deg)";
+    if (!animate || reduced()) { d.style.transform = rest; onLand && onLand(false); return }
+    const fly = d.animate([
+      { transform: "rotate(-34deg) translate(340%, 0) scale(1.9)", opacity: 0 },
+      { transform: "rotate(-34deg) translate(160%, 0) scale(1.35)", opacity: 1, offset: .45 },
+      { transform: rest, opacity: 1 }
+    ], { duration: 520, easing: "cubic-bezier(.45,.05,.9,.6)", fill: "forwards" });
+    fly.onfinish = () => {
+      wrap.classList.add("thud");
+      d.animate([{ transform: "rotate(-34deg)" }, { transform: "rotate(-29deg)" }, { transform: "rotate(-37deg)" }, { transform: "rotate(-32.5deg)" }, { transform: rest }], { duration: 420, easing: "ease-out", fill: "forwards" });
+      const fl = wrap.querySelector("#flash"); if (fl) fl.classList.add("ring-flash");
+      onLand && onLand(true);
+    };
+  }
+  // Count the score up, recoloring as it passes each band.
+  function countUp(box, pts, colorFor, labelFor, animate, done) {
+    const el = box.querySelector(".pts"), lab = box.querySelector(".lab"), meter = box.closest(".result").querySelector(".meter i");
+    const set = (v) => {
+      el.textContent = "+" + Math.round(v);
+      box.style.setProperty("--sc", `var(${colorFor(v)})`);
+      lab.textContent = labelFor(v);
+      if (meter) meter.style.left = Math.min(100, v) + "%";
+    };
+    if (!animate || reduced()) { set(pts); done && done(); return }
+    const t0 = performance.now(), dur = 500 + pts * 9;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      set(pts * e);
+      if (k < 1) requestAnimationFrame(step); else done && done();
+    };
+    requestAnimationFrame(step);
+  }
 
+  // ---------- "did you mean" ----------
+  function askSuggest(holder, text, options, onPick) {
+    holder.innerHTML = `<div class="suggest" role="alert"><span>${text}</span><span class="opts">${options.map((o, i) => `<button type="button" class="btn small ${i ? "ghost" : ""}" data-i="${i}">${esc(o)}</button>`).join("")}</span></div>`;
+    holder.querySelectorAll("button").forEach(b => b.onclick = () => { holder.innerHTML = ""; onPick(+b.dataset.i) });
+    holder.querySelector("button").focus();
+  }
+
+  // ---------- estimate round ----------
   function renderEst(r) {
     const q = EST[r.i];
-    const left = MAX_GUESSES - r.guesses.length;
-    stage.innerHTML = `<section class="round">${head(r, "Schatten")}
-      <h1 class="q">${q.q}</h1><div class="unit">Antwoord in ${q.unit}</div>
-      <div class="board-wrap" id="boardWrap">${board(r, q)}</div>
-      ${r.done ? "" : `<form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" inputmode="decimal" placeholder="Jouw schatting" aria-label="Jouw schatting in ${q.unit}"><div class="preview" id="pv"></div></div><button class="btn" id="go">Gooi</button></form>`}
-      <ul class="throws">${r.guesses.map((g, i) => throwRow(q, g, i)).reverse().join("")}</ul>
-      ${r.done ? "" : `<div class="left">${left} ${left === 1 ? "worp" : "worpen"} over · nu max ${Math.max(0, 100 - 10 * r.guesses.length)} punten</div>`}
-      ${r.done ? estResult(r, q) : ""}</section>`;
-    if (r.done) return bindNext();
-    const inp = $("#in"), pv = $("#pv");
-    inp.oninput = () => { const n = parseNum(inp.value); pv.textContent = inp.value && !Number.isNaN(n) ? "= " + fmt(n) + " " + q.unit : "" };
+    const animate = animateNext; animateNext = false;
+    stage.innerHTML = `<section class="round">${head("Estimate")}
+      <h1 class="q">${q.q}</h1><div class="unit">Answer in ${q.unit}</div>
+      <div class="board-wrap" id="boardWrap">${board(r.done ? { c: closeness(q, r.guess) } : null)}</div>
+      ${r.done ? estResult(r, q) : `<form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" inputmode="decimal" placeholder="Your guess" aria-label="Your guess in ${q.unit}"></div><button class="btn" id="go">Throw</button></form>
+      <div id="sg"></div><div class="hint">One throw only: your first guess is final.</div>`}
+      </section>`;
+    if (r.done) {
+      const wrap = $("#boardWrap"), c = closeness(q, r.guess), box = $("#scoreBox"), after = $("#after");
+      if (animate) { box.style.visibility = "hidden"; after.style.visibility = "hidden" }
+      placeDart(wrap, { c, seed: r.i + (game.day || 0) }, animate, (anim) => {
+        box.style.visibility = "";
+        countUp(box, r.pts, v => heat(v / 100)[1], v => heat(v / 100)[0], anim, () => {
+          after.style.visibility = "";
+          if (anim && c >= .98) burst();
+          bindNext();
+        });
+      });
+      return;
+    }
+    const inp = $("#in"), sg = $("#sg");
+    inp.oninput = () => { sg.innerHTML = "" };
+    const commit = (n) => {
+      r.guess = n; r.pts = Math.round(closeness(q, n) * 100); r.done = true;
+      animateNext = true; persist(); render();
+    };
     $("#f").onsubmit = (e) => {
       e.preventDefault();
-      const n = parseNum(inp.value);
-      if (Number.isNaN(n)) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); toast("Typ een getal, bijvoorbeeld 1.500 of 2,5 miljoen"); return }
-      r.guesses.push(n);
-      const c = closeness(q, n);
-      r.pts = Math.max(r.pts, guessPts(c, r.guesses.length - 1));
-      if (c >= .98 || r.guesses.length >= MAX_GUESSES) finishRound(r, c >= .98);
-      persist(); render();
-      const bw = $("#boardWrap"); if (bw) { bw.classList.add("pulse") }
-      if (c >= .98) burst();
-      const ni = $("#in"); if (ni) ni.focus();
+      const p = parseNum(inp.value, q.unit);
+      if (!p) { shake(inp); toast("Type a number, like 1,500 or 2.5 million"); return }
+      if (p.alt != null) return askSuggest(sg, `Did you mean <b>${fmt(p.n)}</b> or <b>${fmt(p.alt)}</b>?`, [fmt(p.n), fmt(p.alt)], (i) => commit(i ? p.alt : p.n));
+      commit(p.n);
     };
     inp.focus({ preventScroll: true });
   }
-  function throwRow(q, g, i) {
-    const c = closeness(q, g), [lab, col] = heat(c);
-    const dir = c >= .98 && Math.abs(g - q.a) / Math.abs(q.a || 1) < 1e-9 ? "Precies" : g < q.a ? "Hoger ↑" : g > q.a ? "Lager ↓" : "Precies";
-    return `<li class="throw" style="--c:var(${col})"><span class="n">${i + 1}</span><span class="v">${fmt(g)}</span><span class="dir">${c >= .98 ? "" : dir}</span><span class="pct">${lab} ${Math.round(c * 100)}%</span></li>`;
-  }
   function estResult(r, q) {
-    const best = Math.max(...r.guesses.map(g => closeness(q, g)));
-    const [lab] = heat(best);
-    return `<div class="result"><div class="row"><div><div class="kind">Het antwoord</div><div class="answer">${fmt(q.a)} ${q.unit}</div></div><div class="big">+${r.pts}</div></div>
-      <p>${best >= .98 ? "In de roos!" : "Beste worp: " + lab.toLowerCase() + ", " + Math.round(best * 100) + "% raak."} ${q.fact}</p></div>
-      <button class="btn full next" id="next">${game.rec.cur === 5 ? "Bekijk je score" : "Volgende vraag"}</button>`;
+    const c = closeness(q, r.guess);
+    const dir = r.guess === q.a ? "Spot on." : r.guess < q.a ? "The answer was higher." : "The answer was lower.";
+    return `<div class="result"><div class="row">
+        <div><div class="kind">The answer</div><div class="answer">${fmt(q.a)} ${q.unit}</div><div class="yours">You said ${fmt(r.guess)} · ${Math.round(c * 100)}% on target</div></div>
+        <div class="score" id="scoreBox"><div class="pts">+0</div><span class="lab">Cold</span></div></div>
+      <div class="meter"><i></i></div>
+      <p>${dir} ${q.fact}</p></div>
+      <div id="after">${nextButton()}</div>`;
   }
 
+  // ---------- rarity round ----------
   function renderRar(r) {
     const q = RAR[r.i];
+    const animate = animateNext; animateNext = false;
     if (!r.done && !r.start) { r.start = Date.now(); persist() }
     const remaining = () => RAR_SECONDS * 1000 - (Date.now() - r.start);
-    if (!r.done && remaining() <= 0) { finishRound(r); persist(); return render() }
-    stage.innerHTML = `<section class="round">${head(r, "Zeldzaam")}
-      <h1 class="q">${q.q}</h1><div class="unit">Eén antwoord. Hoe zeldzamer, hoe meer punten.</div>
+    if (!r.done && remaining() <= 0) { r.done = true; persist(); return render() }
+    stage.innerHTML = `<section class="round">${head("Rare")}
+      <h1 class="q">${q.q}</h1><div class="unit">One answer. The rarer, the more points.</div>
+      ${r.done ? `<div class="board-wrap" id="boardWrap">${board(r.pick != null ? { c: r.pts / 100 } : null)}</div>${rarResult(r, q)}` : `
       <div class="tiers">${Object.entries(TIERS).map(([p, [n, c]]) => `<span class="chip" style="--tc:var(${c})">${n} ${p}</span>`).join("")}</div>
-      ${r.done ? "" : `<div class="timer" id="tm"><i id="tmb"></i></div><div class="secs"><span id="secs"></span><span>${q.list.length} goede antwoorden</span></div>
-      <form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" placeholder="Jouw antwoord" aria-label="Jouw antwoord" autocapitalize="off" spellcheck="false"></div><button class="btn" id="go">Raak</button></form>
-      <div class="msg" id="msg"></div>`}
-      ${r.done ? rarResult(r, q) : ""}</section>`;
-    if (r.done) return bindNext();
-    const inp = $("#in"), msg = $("#msg");
+      <div class="timer" id="tm"><i id="tmb"></i></div><div class="secs"><span id="secs"></span><span>${q.list.length} correct answers</span></div>
+      <form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" placeholder="Your answer" aria-label="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false"></div><button class="btn" id="go">Throw</button></form>
+      <div id="sg"></div><div class="msg" id="msg"></div>`}
+      </section>`;
+    if (r.done) {
+      const box = $("#scoreBox"), after = $("#after");
+      if (r.pick == null) { countUp(box, 0, () => "--cold", () => "Time's up", false); bindNext(); return }
+      if (animate) { box.style.visibility = "hidden"; after.style.visibility = "hidden" }
+      placeDart($("#boardWrap"), { c: r.pts / 100, seed: r.i * 3 + 1 }, animate, (anim) => {
+        box.style.visibility = "";
+        countUp(box, r.pts, v => tierOf(Math.max(10, v))[1], v => tierOf(Math.max(10, v))[0], anim, () => {
+          after.style.visibility = "";
+          if (anim && r.pts >= 85) burst();
+          bindNext();
+        });
+      });
+      return;
+    }
+    const inp = $("#in"), msg = $("#msg"), sg = $("#sg");
     const tick = () => {
       const ms = remaining();
-      if (ms <= 0) { finishRound(r); persist(); render(); toast("De tijd is om"); return }
+      if (ms <= 0) { r.done = true; persist(); render(); toast("Time's up"); return }
       $("#tmb").style.transform = `scaleX(${ms / (RAR_SECONDS * 1000)})`;
       $("#tm").classList.toggle("low", ms < 6000);
       $("#secs").textContent = Math.ceil(ms / 1000) + " s";
       timerRAF = requestAnimationFrame(tick);
     };
     tick();
+    const accept = (i) => { r.pick = i; r.pts = q.list[i][1]; r.done = true; animateNext = true; persist(); render() };
+    const miss = (text) => { msg.className = "msg bad"; msg.textContent = text; shake(inp); inp.select() };
+    inp.oninput = () => { sg.innerHTML = ""; msg.textContent = "" };
     $("#f").onsubmit = (e) => {
       e.preventDefault();
+      if (!inp.value.trim()) return;
       const m = matchRar(q, inp.value);
-      if (!m || m.reject) {
-        msg.className = "msg bad"; msg.textContent = m ? m.reject : `"${inp.value.trim()}" staat niet op de lijst. Probeer iets anders.`;
-        inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.select(); return;
+      if (!m) return miss(`"${inp.value.trim()}" isn't on the list. Try something else.`);
+      if (m.reject) return miss(m.reject);
+      if (m.suggest != null) {
+        msg.textContent = "";
+        return askSuggest(sg, `Did you mean <b>${esc(q.list[m.suggest][0])}</b>?`, ["Yes", "No"], (i) => {
+          if (i === 0) accept(m.suggest);
+          else { inp.value = ""; inp.focus(); msg.className = "msg"; msg.textContent = "OK, try another answer." }
+        });
       }
-      r.pick = m.i; r.pts = q.list[m.i][1]; finishRound(r);
-      persist(); render(); if (r.pts >= 85) burst();
+      accept(m.i);
     };
     inp.focus({ preventScroll: true });
   }
   function rarResult(r, q) {
     const p = r.pick != null ? q.list[r.pick] : null;
-    const t = p ? TIERS[p[1]] : null;
     const sorted = q.list.map((x, i) => [x, i]).sort((a, b) => b[0][1] - a[0][1]);
-    return `<div class="result"><div class="row"><div><div class="kind">${p ? "Jouw antwoord" : "Geen antwoord"}</div><div class="answer">${p ? p[0] : "De tijd is om"}</div></div><div class="big" style="color:var(${t ? t[1] : "--cold"})">+${r.pts}</div></div>
-      <p>${p ? `${t[0]}: ${p[1] === 100 ? "dit noemt bijna niemand." : p[1] >= 60 ? "daar moesten de meesten even over nadenken." : "dit is wat de meeste mensen zeggen."}` : "Hieronder staan alle goede antwoorden."}</p>
-      <div class="reveal">${sorted.map(([x, i]) => `<span class="${i === r.pick ? "me" : ""}" style="--tc:var(${TIERS[x[1]][1]})">${x[0]}<b>${x[1]}</b></span>`).join("")}</div></div>
-      <button class="btn full next" id="next">${game.rec.cur === 5 ? "Bekijk je score" : "Volgende vraag"}</button>`;
+    return `<div class="result"><div class="row">
+        <div><div class="kind">${p ? "Your answer" : "No answer"}</div><div class="answer">${p ? esc(p[0]) : "Time's up"}</div></div>
+        <div class="score" id="scoreBox"><div class="pts">+0</div><span class="lab">Common</span></div></div>
+      <div class="meter tiers5"><i></i></div>
+      <p>${p ? (p[1] === 100 ? "Almost nobody names this one." : p[1] >= 60 ? "Most people need a moment to think of this." : "This is what most people say.") : "Here are all the correct answers."}</p>
+      <div class="reveal">${sorted.map(([x, i]) => `<span class="${i === r.pick ? "me" : ""}" style="--tc:var(${TIERS[x[1]][1]})">${esc(x[0])}<b>${x[1]}</b></span>`).join("")}</div></div>
+      <div id="after">${nextButton()}</div>`;
   }
-  function finishRound(r) { r.done = true }
+
+  const nextButton = () => `<button class="btn full next" id="next">${!isUnl() && game.rec.cur === 5 ? "See your score" : "Next question"}</button>`;
   function bindNext() {
-    const n = $("#next");
+    const n = $("#next"); if (!n || n.dataset.bound) return; n.dataset.bound = 1;
     n.onclick = () => {
       const rec = game.rec;
-      if (rec.cur >= rec.rounds.length - 1) { rec.done = true; rec.score = rec.rounds.reduce((s, x) => s + x.pts, 0); rec.finishedOn = dkey(new Date()) }
+      if (isUnl()) {
+        const last = rec.rounds[rec.cur];
+        if (!last.counted) { last.counted = true; store.unl.answered++; store.unl.total += last.pts }
+        rec.rounds.push(nextUnlimitedRound(rec)); rec.cur = rec.rounds.length - 1;
+        if (rec.rounds.length > 120) { rec.rounds.splice(0, rec.rounds.length - 120); rec.cur = rec.rounds.length - 1 }
+      } else if (rec.cur >= rec.rounds.length - 1) { rec.done = true; rec.score = rec.rounds.reduce((s, x) => s + x.pts, 0); rec.finishedOn = dkey(new Date()) }
       else rec.cur++;
       persist(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
     };
     n.focus({ preventScroll: true });
   }
+  function endRun() {
+    const run = store.unl.run, done = run.rounds.filter(r => r.done);
+    done.forEach(r => { if (!r.counted) { r.counted = true; store.unl.answered++; store.unl.total += r.pts } });
+    if (!done.length) { startUnlimited(true); return }
+    run.score = done.reduce((s, r) => s + r.pts, 0);
+    run.rounds = done; run.cur = done.length - 1; run.done = true;
+    store.unl.bestRun = Math.max(store.unl.bestRun || 0, run.score);
+    save(); render();
+  }
+  const persist = () => save();
+  const shake = (el) => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake") };
 
-  // ---------- eindscore ----------
-  const emoji = (r) => r.k === "est" ? heat(r.pts / 100)[2] : r.pick != null ? TIERS[RAR[r.i].list[r.pick][1]][2] : "❌";
+  // ---------- summary ----------
+  const emoji = (r) => r.k === "est" ? heat(r.pts / 100)[2] : r.pick != null ? tierOf(r.pts)[2] : "❌";
   function shareText() {
     const rec = game.rec, s = stats();
-    const label = game.mode === "practice" ? "Raakpunt oefenronde" : "Raakpunt #" + (game.day + 1);
-    const lines = rec.rounds.map((r, i) => `${i + 1}. ${emoji(r)} ${r.k === "est" ? `${r.guesses.length}/${MAX_GUESSES} worpen` : "zeldzaam"} · ${r.pts}`);
-    return `${label} · ${rec.score}/600\n${rec.rounds.map(emoji).join("")}\n${lines.join("\n")}${game.mode === "daily" && s.streak > 1 ? `\nReeks: ${s.streak} dagen` : ""}`;
+    if (isUnl()) return `Raakpunt Unlimited · ${rec.rounds.length} questions · ${rec.score} pts (avg ${Math.round(rec.score / rec.rounds.length)})\n${rec.rounds.map(emoji).join("")}`;
+    const lines = rec.rounds.map((r, i) => `${i + 1}. ${emoji(r)} ${r.k === "est" ? "estimate" : "rare"} · ${r.pts}`);
+    return `Raakpunt #${game.day + 1} · ${rec.score}/600\n${rec.rounds.map(emoji).join("")}\n${lines.join("\n")}${game.mode === "daily" && s.streak > 1 ? `\nStreak: ${s.streak} days` : ""}`;
   }
   function renderSummary() {
-    const rec = game.rec;
-    const verdict = rec.score >= 500 ? "Meesterworp." : rec.score >= 400 ? "Sterk gegooid." : rec.score >= 300 ? "Mooie ronde." : rec.score >= 200 ? "Niet slecht." : "Morgen beter.";
+    const rec = game.rec, max = rec.rounds.length * 100, ratio = rec.score / max;
+    const verdict = ratio >= .83 ? "Master throw." : ratio >= .66 ? "Strong round." : ratio >= .5 ? "Nice round." : ratio >= .33 ? "Not bad." : "Better luck next time.";
     stage.innerHTML = `<section class="summary round">
-      <div class="kind"><span>${game.mode === "practice" ? "Oefenronde" : "Dagronde #" + (game.day + 1)} · klaar</span></div>
-      <div class="score-big">${rec.score}<small> / 600</small></div>
-      <h2>${verdict}</h2>
-      <ul class="breakdown">${rec.rounds.map((r, i) => {
+      <div class="kind"><span>${isUnl() ? "Unlimited run" : "Daily round #" + (game.day + 1)} · finished</span></div>
+      <div class="score-big">${rec.score}<small> / ${max}</small></div>
+      <h2>${verdict}${isUnl() && rec.score >= store.unl.bestRun ? " New best run!" : ""}</h2>
+      <ul class="breakdown">${rec.rounds.map(r => {
         const t = r.k === "est" ? EST[r.i].q : RAR[r.i].q;
-        return `<li><span class="e">${emoji(r)}</span><span class="t" title="${t}">${t}</span><b>${r.pts}</b></li>`;
+        return `<li><span class="e">${emoji(r)}</span><span class="t" title="${esc(t)}">${esc(t)}</span><b>${r.pts}</b></li>`;
       }).join("")}</ul>
-      <div class="actions"><button class="btn" id="share">Deel je score</button>
-      ${game.mode === "daily" ? `<button class="btn ghost" id="openStats">Statistieken</button>` : `<button class="btn ghost" id="again">${game.mode === "practice" ? "Nog een oefenronde" : "Naar vandaag"}</button>`}</div>
+      <div class="actions"><button class="btn" id="share">Share your score</button>
+      ${isUnl() ? `<button class="btn ghost" id="again">New run</button>` : game.mode === "daily" ? `<button class="btn ghost" id="goUnl">Play Unlimited</button>` : `<button class="btn ghost" id="again">Back to today</button>`}</div>
       <textarea class="share" id="shareBox" rows="9" readonly hidden></textarea>
-      ${game.mode !== "practice" ? `<div class="countdown">Volgende ronde over<b id="cd">--:--:--</b></div>` : ""}
-      <button class="btn ghost full" id="practice2" style="margin-top:14px">Oefenen met willekeurige vragen</button>
+      ${game.mode === "daily" ? `<div class="countdown">Next daily round in<b id="cd">--:--:--</b></div>` : ""}
     </section>`;
     $("#share").onclick = async () => {
       const txt = shareText(), box = $("#shareBox");
-      try { await navigator.clipboard.writeText(txt); toast("Gekopieerd") }
-      catch (e) { box.hidden = false; box.value = txt; box.focus(); box.select(); toast("Selecteer en kopieer de tekst") }
+      try { await navigator.clipboard.writeText(txt); toast("Copied") }
+      catch (e) { box.hidden = false; box.value = txt; box.focus(); box.select(); toast("Select and copy the text") }
     };
-    const os = $("#openStats"); if (os) os.onclick = openStats;
-    const ag = $("#again"); if (ag) ag.onclick = () => game.mode === "practice" ? startPractice() : startDaily(todayIdx(), true);
-    $("#practice2").onclick = startPractice;
+    const ag = $("#again"); if (ag) ag.onclick = () => isUnl() ? startUnlimited(true) : startDaily(todayIdx(), true);
+    const gu = $("#goUnl"); if (gu) gu.onclick = () => startUnlimited(false);
     countdown();
   }
+  let cdT;
   function countdown() {
+    clearTimeout(cdT);
     const el = $("#cd"); if (!el) return;
     const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    let s = Math.max(0, Math.floor((next - now) / 1000));
+    const s = Math.max(0, Math.floor((next - now) / 1000));
     el.textContent = [s / 3600, (s % 3600) / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":");
     if (s === 0) { startDaily(todayIdx(), true); return }
-    setTimeout(countdown, 1000);
+    cdT = setTimeout(countdown, 1000);
   }
 
-  // ---------- statistieken ----------
+  // ---------- statistics ----------
   function stats() {
     const done = Object.entries(store.days).filter(([, r]) => r.done);
     const live = new Set(done.filter(([k, r]) => r.live && r.finishedOn === k).map(([k]) => k));
@@ -516,37 +678,40 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     for (let i = 0; i <= t; i++) { if (live.has(dkey(fromIndex(i)))) { run++; best = Math.max(best, run) } else run = 0 }
     for (let i = live.has(dkey(fromIndex(t))) ? t : t - 1; i >= 0 && live.has(dkey(fromIndex(i))); i--) streak++;
     const scores = done.map(([, r]) => r.score);
-    const bulls = done.reduce((s, [, r]) => s + r.rounds.filter(x => x.k === "est" && x.pts > 0 && x.guesses.length && closeness(EST[x.i], x.guesses[x.guesses.length - 1]) >= .98).length, 0);
+    const bulls = done.reduce((s, [, r]) => s + r.rounds.filter(x => x.k === "est" && x.pts >= 98).length, 0);
     return { played: done.length, avg: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0, top: scores.length ? Math.max(...scores) : 0, streak, best, bulls, scores };
   }
   function openStats() {
-    const s = stats();
-    $("#statGrid").innerHTML = [[s.played, "gespeeld"], [s.avg, "gemiddelde"], [s.top, "hoogste score"], [s.streak, "huidige reeks"], [s.best, "langste reeks"], [s.bulls, "keer in de roos"]].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-    const buckets = [0, 100, 200, 300, 400, 500], counts = buckets.map(b => s.scores.filter(x => x >= b && x < b + 100 + (b === 500 ? 1 : 0)).length);
-    const mx = Math.max(1, ...counts), cur = game && game.rec.done && game.mode !== "practice" ? game.rec.score : -1;
-    $("#hist").innerHTML = buckets.map((b, i) => `<div class="${cur >= b && cur < b + 100 + (b === 500 ? 1 : 0) ? "me" : ""}"><span>${b}–${b === 500 ? 600 : b + 99}</span><i style="width:${counts[i] / mx * 100}%"></i><span>${counts[i]}</span></div>`).join("");
+    const s = stats(), u = store.unl;
+    const tiles = (arr) => arr.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+    $("#statGrid").innerHTML = tiles([[s.played, "played"], [s.avg, "average"], [s.top, "best score"], [s.streak, "current streak"], [s.best, "longest streak"], [s.bulls, "bullseyes"]]);
+    $("#statUnl").innerHTML = tiles([[u.answered, "answered"], [u.answered ? Math.round(u.total / u.answered) : 0, "avg per question"], [u.bestRun || 0, "best run"]]);
+    const buckets = [0, 100, 200, 300, 400, 500], inB = (x, b) => x >= b && x < b + 100 + (b === 500 ? 1 : 0);
+    const counts = buckets.map(b => s.scores.filter(x => inB(x, b)).length), mx = Math.max(1, ...counts);
+    const cur = game && game.rec.done && !isUnl() ? game.rec.score : -1;
+    $("#hist").innerHTML = buckets.map((b, i) => `<div class="${inB(cur, b) ? "me" : ""}"><span>${b}–${b === 500 ? 600 : b + 99}</span><i style="width:${counts[i] / mx * 100}%"></i><span>${counts[i]}</span></div>`).join("");
     $("#dlgStats").showModal();
   }
   function openArchive() {
     const t = todayIdx();
     $("#archiveList").innerHTML = Array.from({ length: t + 1 }, (_, i) => t - i).map(i => {
       const r = store.days[dkey(fromIndex(i))];
-      const d = fromIndex(i).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
-      return `<li><button data-day="${i}" class="${r && r.done ? "played" : ""} ${i === t ? "today" : ""}"><b>#${i + 1}</b>${d}<br>${r && r.done ? r.score + " pt" : r ? "bezig" : i === t ? "vandaag" : "spelen"}</button></li>`;
+      const d = fromIndex(i).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return `<li><button data-day="${i}" class="${r && r.done ? "played" : ""} ${i === t ? "today" : ""}"><b>#${i + 1}</b>${d}<br>${r && r.done ? r.score + " pts" : r ? "in progress" : i === t ? "today" : "play"}</button></li>`;
     }).join("");
     $("#dlgArchive").showModal();
   }
 
-  // ---------- effecten ----------
+  // ---------- effects ----------
   let toastT;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1800) }
   function burst() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cols = ["--red", "--green", "--warm", "--t30", "--t60"];
-    for (let i = 0; i < 40; i++) {
+    if (reduced()) return;
+    const cols = ["--red", "--green", "--warm", "--t30", "--t60"], w = $("#boardWrap"), rc = w ? w.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 };
+    for (let i = 0; i < 44; i++) {
       const s = document.createElement("i"); s.className = "spark";
       s.style.background = `var(${cols[i % cols.length]})`;
-      s.style.left = innerWidth / 2 + "px"; s.style.top = innerHeight / 3 + "px";
+      s.style.left = rc.left + rc.width / 2 + "px"; s.style.top = rc.top + rc.height / 2 + "px";
       document.body.appendChild(s);
       const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 180;
       s.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v + 120}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => s.remove();
@@ -562,7 +727,8 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     $("#btnHelp").onclick = () => $("#dlgHelp").showModal();
     $("#btnStats").onclick = openStats;
     $("#btnArchive").onclick = openArchive;
-    $("#btnPractice").onclick = () => { $("#dlgArchive").close(); startPractice() };
+    $("#modeDaily").onclick = () => { if (isUnl()) startDaily(todayIdx(), true) };
+    $("#modeUnl").onclick = () => { if (!isUnl()) startUnlimited(false) };
     $("#archiveList").onclick = (e) => { const b = e.target.closest("button[data-day]"); if (!b) return; $("#dlgArchive").close(); const d = +b.dataset.day; startDaily(d, d === todayIdx()) };
     startDaily(todayIdx(), true);
     if (!store.seenHelp) { store.seenHelp = true; save(); try { $("#dlgHelp").showModal() } catch (e) {} }

@@ -1,145 +1,152 @@
-// Vragenbank voor Raakpunt.
-// Schattingsvragen: scale 'log' (f = factor waarbij je 0 punten krijgt) of 'abs' (tol = afwijking waarbij je 0 punten krijgt).
+// Question bank for Raakpunt.
+// Estimation: scale 'log' (f = ratio at which you score 0) or 'abs' (tol = distance at which you score 0).
 const EST = [
-  { q: "Hoe hoog is de Eiffeltoren, inclusief antennes?", a: 330, unit: "meter", scale: "log", f: 2, fact: "Sinds er in 2022 een nieuwe antenne bovenop kwam, is de toren 330 meter hoog." },
-  { q: "Hoe hoog is de Mount Everest?", a: 8849, unit: "meter", scale: "log", f: 2, fact: "China en Nepal maten de berg in 2020 samen opnieuw: 8.848,86 meter." },
-  { q: "Hoe lang is de Rijn?", a: 1230, unit: "km", scale: "log", f: 3, fact: "De Rijn stroomt van de Zwitserse Alpen naar de Noordzee, langs zes landen." },
-  { q: "In welk jaar viel de Berlijnse Muur?", a: 1989, unit: "jaar", scale: "abs", tol: 40, fact: "Op 9 november 1989 gingen de grensovergangen in Berlijn open." },
-  { q: "Hoeveel botten heeft een volwassen mens?", a: 206, unit: "botten", scale: "log", f: 2, fact: "Een pasgeboren baby heeft er ongeveer 300; veel groeien later samen." },
-  { q: "Wat is de gemiddelde afstand van de aarde tot de maan?", a: 384400, unit: "km", scale: "log", f: 3, fact: "Licht doet er iets meer dan 1,3 seconde over." },
-  { q: "In welk jaar landden de eerste mensen op de maan?", a: 1969, unit: "jaar", scale: "abs", tol: 40, fact: "Apollo 11 landde op 20 juli 1969." },
-  { q: "Hoeveel toetsen heeft een standaard piano?", a: 88, unit: "toetsen", scale: "log", f: 2, fact: "52 witte en 36 zwarte toetsen." },
-  { q: "Hoe snel gaat geluid door lucht van 20 °C?", a: 343, unit: "m/s", scale: "log", f: 3, fact: "Dat is ongeveer 1.235 km per uur." },
-  { q: "Hoe snel gaat licht in vacuüm?", a: 299792, unit: "km/s", scale: "log", f: 3, fact: "Precies 299.792,458 km per seconde; de meter is er zelfs mee gedefinieerd." },
-  { q: "Hoe diep is het diepste punt van de Marianentrog?", a: 10935, unit: "meter", scale: "log", f: 2, fact: "Het diepste punt heet Challenger Deep. Metingen liggen rond 10.900 tot 11.000 meter." },
-  { q: "Rond welk jaar drukte Gutenberg zijn beroemde bijbel?", a: 1455, unit: "jaar", scale: "abs", tol: 150, fact: "De Gutenbergbijbel was een van de eerste boeken gedrukt met losse letters in Europa." },
-  { q: "Hoe groot is Nederland, inclusief water?", a: 41543, unit: "km²", scale: "log", f: 3, fact: "Zonder binnenwater en kustzee is het landoppervlak ongeveer 33.700 km²." },
-  { q: "Hoe hoog is de Vaalserberg?", a: 322, unit: "meter", scale: "log", f: 2, fact: "Het hoogste punt van Europees Nederland. In het hele Koninkrijk wint Mount Scenery op Saba (887 m)." },
-  { q: "In welk jaar zonk de Titanic?", a: 1912, unit: "jaar", scale: "abs", tol: 50, fact: "Op 15 april 1912, tijdens de eerste reis." },
-  { q: "Hoeveel elementen staan er in het periodiek systeem?", a: 118, unit: "elementen", scale: "log", f: 2, fact: "Het laatst benoemde element is oganesson (118)." },
-  { q: "Hoe lang is de Elfstedentocht?", a: 200, unit: "km", scale: "log", f: 2, fact: "De laatste tocht werd verreden in 1997." },
-  { q: "Hoe lang is een marathon?", a: 42.195, unit: "km", scale: "log", f: 1.5, fact: "De vreemde afstand stamt van de Olympische Spelen van 1908 in Londen." },
-  { q: "Wat is het wereldrecord op de 100 meter sprint (mannen)?", a: 9.58, unit: "seconden", scale: "abs", tol: 2, fact: "Usain Bolt liep 9,58 in Berlijn, in 2009." },
-  { q: "Wat is de diameter van de aarde?", a: 12742, unit: "km", scale: "log", f: 3, fact: "Gemiddeld; aan de evenaar is de aarde iets dikker dan van pool tot pool." },
-  { q: "In welk jaar werd Ajax opgericht?", a: 1900, unit: "jaar", scale: "abs", tol: 50, fact: "Op 18 maart 1900, in een café in Amsterdam." },
-  { q: "Hoe hoog is de Burj Khalifa in Dubai?", a: 828, unit: "meter", scale: "log", f: 2, fact: "Sinds 2010 het hoogste gebouw ter wereld." },
-  { q: "Hoe ver is Amsterdam hemelsbreed van Parijs?", a: 430, unit: "km", scale: "log", f: 2, fact: "Over de weg is het ongeveer 500 km." },
-  { q: "Hoeveel mensen leven er op aarde (2025)?", a: 8.2e9, unit: "mensen", scale: "log", f: 3, fact: "De grens van 8 miljard ging volgens de VN in november 2022 over." },
-  { q: "Hoeveel talen worden er ongeveer gesproken in de wereld?", a: 7000, unit: "talen", scale: "log", f: 3, fact: "Ongeveer 40% daarvan wordt met uitsterven bedreigd." },
-  { q: "Hoe lang is de Afsluitdijk?", a: 32, unit: "km", scale: "log", f: 2, fact: "De dijk werd in 1932 gesloten." },
-  { q: "Hoe hoog is de Domtoren in Utrecht?", a: 112, unit: "meter", scale: "log", f: 2, fact: "De hoogste kerktoren van Nederland." },
-  { q: "Hoe hard kan een jachtluipaard rennen?", a: 110, unit: "km/u", scale: "log", f: 2, fact: "Die topsnelheid houdt hij maar enkele honderden meters vol." },
-  { q: "Hoe oud werd de oudste mens ooit met een officieel bewezen leeftijd?", a: 122, unit: "jaar", scale: "abs", tol: 30, fact: "De Française Jeanne Calment werd 122 jaar en 164 dagen." },
-  { q: "Hoeveel zenuwcellen (neuronen) zitten er ongeveer in het menselijk brein?", a: 86e9, unit: "neuronen", scale: "log", f: 4, fact: "Ongeveer 86 miljard, volgens een veelgebruikte telling uit 2009." },
-  { q: "Hoeveel seconden heeft een dag?", a: 86400, unit: "seconden", scale: "log", f: 3, fact: "24 × 60 × 60 = 86.400." },
-  { q: "Bij welke temperatuur smelt ijzer?", a: 1538, unit: "°C", scale: "log", f: 2, fact: "Wolfraam heeft het hoogste smeltpunt van alle metalen: 3.422 °C." },
-  { q: "In welk jaar kwam Columbus voor het eerst aan in Amerika?", a: 1492, unit: "jaar", scale: "abs", tol: 100, fact: "Hij landde op een eiland in de Bahama's." },
-  { q: "Hoeveel landen telt Afrika?", a: 54, unit: "landen", scale: "log", f: 2, fact: "Algerije is het grootste in oppervlakte, Nigeria het grootste in inwoners." },
-  { q: "Hoeveel lidstaten hebben de Verenigde Naties?", a: 193, unit: "lidstaten", scale: "log", f: 2, fact: "Het laatst toegetreden land is Zuid-Soedan, in 2011." },
-  { q: "Hoe hoog is de Kilimanjaro?", a: 5895, unit: "meter", scale: "log", f: 2, fact: "De hoogste berg van Afrika." },
-  { q: "Hoe lang is de Nijl?", a: 6650, unit: "km", scale: "log", f: 3, fact: "Of de Nijl of de Amazone de langste is, hangt af van waar je de bron legt." },
-  { q: "Wat is de gemiddelde afstand van de aarde tot de zon?", a: 149.6e6, unit: "km", scale: "log", f: 3, fact: "Die afstand heet één astronomische eenheid (AE)." },
-  { q: "In welk jaar overleed Vincent van Gogh?", a: 1890, unit: "jaar", scale: "abs", tol: 60, fact: "Hij stierf in Auvers-sur-Oise, 37 jaar oud." },
-  { q: "In welk jaar maakte Rembrandt De Nachtwacht af?", a: 1642, unit: "jaar", scale: "abs", tol: 80, fact: "De officiële titel gaat over de schutterij van kapitein Frans Banninck Cocq." },
-  { q: "Hoeveel liter bloed heeft een volwassene ongeveer?", a: 5, unit: "liter", scale: "log", f: 2, fact: "Ongeveer 7% van het lichaamsgewicht." },
-  { q: "In welk jaar kon je voor het eerst met euromunten en -biljetten betalen?", a: 2002, unit: "jaar", scale: "abs", tol: 25, fact: "Op 1 januari 2002. Als rekenmunt bestond de euro al sinds 1999." },
-  { q: "Hoeveel inwoners heeft België (2024)?", a: 11.8e6, unit: "inwoners", scale: "log", f: 2, fact: "Ongeveer 11,8 miljoen." },
-  { q: "Hoe snel vliegt het ISS rond de aarde?", a: 28000, unit: "km/u", scale: "log", f: 3, fact: "Het station draait ongeveer elke 90 minuten een rondje." },
-  { q: "Op welke hoogte vliegt het ISS ongeveer?", a: 400, unit: "km", scale: "log", f: 3, fact: "Door luchtweerstand zakt het langzaam en moet het af en toe omhoog worden geduwd." },
-  { q: "Hoeveel verdiepingen heeft de Burj Khalifa?", a: 163, unit: "verdiepingen", scale: "log", f: 2, fact: "Er zijn bijna 60 liften." },
-  { q: "In welk jaar was de Watersnoodramp in Zeeland?", a: 1953, unit: "jaar", scale: "abs", tol: 40, fact: "In de nacht van 31 januari op 1 februari 1953; daarna kwamen de Deltawerken." },
-  { q: "In welk jaar kwam de eerste iPhone uit?", a: 2007, unit: "jaar", scale: "abs", tol: 20, fact: "Steve Jobs presenteerde hem in januari 2007." },
-  { q: "In welk jaar werd Google opgericht?", a: 1998, unit: "jaar", scale: "abs", tol: 20, fact: "Larry Page en Sergey Brin begonnen het als studenten aan Stanford." },
-  { q: "Hoeveel inwoners heeft de gemeente Amsterdam (2024)?", a: 930000, unit: "inwoners", scale: "log", f: 2, fact: "Ongeveer 930.000." },
-  { q: "Hoeveel fietsen zijn er ongeveer in Nederland?", a: 23e6, unit: "fietsen", scale: "log", f: 3, fact: "Dat is meer dan één fiets per inwoner." },
-  { q: "Hoe heet is het oppervlak van de zon?", a: 5500, unit: "°C", scale: "log", f: 3, fact: "De kern is ongeveer 15 miljoen °C." },
-  { q: "Hoe vaak klopt een volwassen hart ongeveer per dag?", a: 100000, unit: "slagen", scale: "log", f: 3, fact: "Bij 70 slagen per minuut kom je op ruim 100.000." },
-  { q: "Hoeveel minuten heeft een jaar van 365 dagen?", a: 525600, unit: "minuten", scale: "log", f: 3, fact: "365 × 24 × 60 = 525.600." },
-  { q: "Hoe diep is de oceaan gemiddeld?", a: 3700, unit: "meter", scale: "log", f: 2, fact: "Ongeveer 3,7 km." },
-  { q: "Hoeveel tanden heeft een volwassene, inclusief verstandskiezen?", a: 32, unit: "tanden", scale: "log", f: 1.6, fact: "Een kind heeft 20 melktanden." },
-  { q: "Hoe lang doet zonlicht erover om de aarde te bereiken?", a: 499, unit: "seconden", scale: "log", f: 2, fact: "Ongeveer 8 minuten en 20 seconden." },
-  { q: "Hoe oud is het heelal?", a: 13.8e9, unit: "jaar", scale: "log", f: 3, fact: "Ongeveer 13,8 miljard jaar." },
-  { q: "Hoe lang is de evenaar?", a: 40075, unit: "km", scale: "log", f: 2, fact: "De meter was ooit bedoeld als een tienmiljoenste van de afstand van pool tot evenaar." },
-  { q: "Bij welke temperatuur kookt water op de top van de Mount Everest?", a: 70, unit: "°C", scale: "abs", tol: 30, fact: "Door de lage luchtdruk kookt water daar al rond 70 °C." },
-  { q: "Hoe hoog is de Euromast in Rotterdam, met de Euroscoop erbij?", a: 185, unit: "meter", scale: "log", f: 2, fact: "De Euroscoop kwam er in 1970 bovenop." },
-  { q: "In welk jaar won Nederland het EK voetbal?", a: 1988, unit: "jaar", scale: "abs", tol: 30, fact: "In de finale tegen de Sovjet-Unie scoorde Van Basten zijn beroemde volley." },
-  { q: "In welk jaar werd de VOC opgericht?", a: 1602, unit: "jaar", scale: "abs", tol: 100, fact: "De VOC gaf als een van de eerste bedrijven aandelen uit aan het publiek." },
-  { q: "In welk jaar werd Rembrandt geboren?", a: 1606, unit: "jaar", scale: "abs", tol: 100, fact: "Hij werd geboren in Leiden." },
-  { q: "Welk percentage van het aardoppervlak is bedekt met water?", a: 71, unit: "%", scale: "abs", tol: 30, fact: "Ongeveer 71%, waarvan bijna alles zout water is." },
-  { q: "Welk percentage van Nederland ligt onder zeeniveau?", a: 26, unit: "%", scale: "abs", tol: 25, fact: "Ongeveer een kwart. Zonder dijken en duinen zou zo'n 60% overstromen." },
-  { q: "Hoe hard kan Usain Bolt op zijn snelst rennen?", a: 44.7, unit: "km/u", scale: "log", f: 2, fact: "Die topsnelheid haalde hij tijdens zijn wereldrecord in 2009." },
-  { q: "Hoe lang is een voetbalveld op een WK?", a: 105, unit: "meter", scale: "log", f: 2, fact: "FIFA schrijft 105 bij 68 meter voor bij grote toernooien." }
+  { q: "How tall is the Eiffel Tower, antennas included?", a: 330, unit: "meters", scale: "log", f: 2, fact: "A new antenna added in 2022 brought it to 330 meters." },
+  { q: "How tall is Mount Everest?", a: 8849, unit: "meters", scale: "log", f: 2, fact: "China and Nepal re-measured it together in 2020: 8,848.86 meters." },
+  { q: "How long is the river Rhine?", a: 1230, unit: "km", scale: "log", f: 3, fact: "It runs from the Swiss Alps to the North Sea, past six countries." },
+  { q: "In what year did the Berlin Wall fall?", a: 1989, unit: "year", scale: "abs", tol: 40, fact: "The border crossings in Berlin opened on 9 November 1989." },
+  { q: "How many bones does an adult human have?", a: 206, unit: "bones", scale: "log", f: 2, fact: "A newborn has about 300; many fuse together later." },
+  { q: "What is the average distance from the Earth to the Moon?", a: 384400, unit: "km", scale: "log", f: 3, fact: "Light covers it in just over 1.3 seconds." },
+  { q: "In what year did humans first land on the Moon?", a: 1969, unit: "year", scale: "abs", tol: 40, fact: "Apollo 11 landed on 20 July 1969." },
+  { q: "How many keys does a standard piano have?", a: 88, unit: "keys", scale: "log", f: 2, fact: "52 white keys and 36 black keys." },
+  { q: "How fast does sound travel through air at 20 °C?", a: 343, unit: "m/s", scale: "log", f: 3, fact: "That is about 1,235 km per hour." },
+  { q: "How fast does light travel in a vacuum?", a: 299792, unit: "km/s", scale: "log", f: 3, fact: "Exactly 299,792.458 km per second; the meter is defined by it." },
+  { q: "How deep is the deepest point of the Mariana Trench?", a: 10935, unit: "meters", scale: "log", f: 2, fact: "The deepest point is called Challenger Deep. Measurements range from about 10,900 to 11,000 meters." },
+  { q: "Around what year did Gutenberg print his famous Bible?", a: 1455, unit: "year", scale: "abs", tol: 150, fact: "It was one of the first books in Europe printed with movable type." },
+  { q: "How big is the Netherlands, water included?", a: 41543, unit: "km²", scale: "log", f: 3, fact: "Without inland and coastal water, the land area is about 33,700 km²." },
+  { q: "How high is the Vaalserberg, the highest hill in the European Netherlands?", a: 322, unit: "meters", scale: "log", f: 2, fact: "In the whole Kingdom, Mount Scenery on Saba (887 m) is higher." },
+  { q: "In what year did the Titanic sink?", a: 1912, unit: "year", scale: "abs", tol: 50, fact: "On 15 April 1912, on its maiden voyage." },
+  { q: "How many elements are in the periodic table?", a: 118, unit: "elements", scale: "log", f: 2, fact: "The last one named is oganesson (118)." },
+  { q: "How long is the Elfstedentocht, the Dutch eleven-cities skating tour?", a: 200, unit: "km", scale: "log", f: 2, fact: "The last one was skated in 1997." },
+  { q: "How long is a marathon?", a: 42.195, unit: "km", scale: "log", f: 1.5, fact: "The odd distance dates from the 1908 London Olympics." },
+  { q: "What is the men's 100 meter world record?", a: 9.58, unit: "seconds", scale: "abs", tol: 2, fact: "Usain Bolt ran 9.58 in Berlin in 2009." },
+  { q: "What is the diameter of the Earth?", a: 12742, unit: "km", scale: "log", f: 3, fact: "On average; the Earth is slightly wider at the equator than pole to pole." },
+  { q: "In what year was the football club Ajax founded?", a: 1900, unit: "year", scale: "abs", tol: 50, fact: "On 18 March 1900, in an Amsterdam café." },
+  { q: "How tall is the Burj Khalifa in Dubai?", a: 828, unit: "meters", scale: "log", f: 2, fact: "The tallest building in the world since 2010." },
+  { q: "How far is Amsterdam from Paris as the crow flies?", a: 430, unit: "km", scale: "log", f: 2, fact: "By road it is about 500 km." },
+  { q: "How many people live on Earth (2025)?", a: 8.2e9, unit: "people", scale: "log", f: 3, fact: "According to the UN, the population passed 8 billion in November 2022." },
+  { q: "About how many languages are spoken in the world?", a: 7000, unit: "languages", scale: "log", f: 3, fact: "About 40% of them are endangered." },
+  { q: "How long is the Afsluitdijk, the big Dutch dam?", a: 32, unit: "km", scale: "log", f: 2, fact: "It was closed in 1932." },
+  { q: "How tall is the Dom Tower in Utrecht?", a: 112, unit: "meters", scale: "log", f: 2, fact: "The tallest church tower in the Netherlands." },
+  { q: "How fast can a cheetah run?", a: 110, unit: "km/h", scale: "log", f: 2, fact: "It can only keep that top speed up for a few hundred meters." },
+  { q: "How old was the oldest person ever, with a verified age?", a: 122, unit: "years", scale: "abs", tol: 30, fact: "Jeanne Calment of France lived 122 years and 164 days." },
+  { q: "About how many neurons are in the human brain?", a: 86e9, unit: "neurons", scale: "log", f: 4, fact: "About 86 billion, according to a widely used 2009 count." },
+  { q: "How many seconds are in a day?", a: 86400, unit: "seconds", scale: "log", f: 3, fact: "24 × 60 × 60 = 86,400." },
+  { q: "At what temperature does iron melt?", a: 1538, unit: "°C", scale: "log", f: 2, fact: "Tungsten has the highest melting point of any metal: 3,422 °C." },
+  { q: "In what year did Columbus first reach the Americas?", a: 1492, unit: "year", scale: "abs", tol: 100, fact: "He landed on an island in the Bahamas." },
+  { q: "How many countries are in Africa?", a: 54, unit: "countries", scale: "log", f: 2, fact: "Algeria is the largest by area, Nigeria by population." },
+  { q: "How many member states does the United Nations have?", a: 193, unit: "member states", scale: "log", f: 2, fact: "The newest member is South Sudan, which joined in 2011." },
+  { q: "How tall is Kilimanjaro?", a: 5895, unit: "meters", scale: "log", f: 2, fact: "The highest mountain in Africa." },
+  { q: "How long is the Nile?", a: 6650, unit: "km", scale: "log", f: 3, fact: "Whether the Nile or the Amazon is longest depends on where you put the source." },
+  { q: "What is the average distance from the Earth to the Sun?", a: 149.6e6, unit: "km", scale: "log", f: 3, fact: "That distance is one astronomical unit (AU)." },
+  { q: "In what year did Vincent van Gogh die?", a: 1890, unit: "year", scale: "abs", tol: 60, fact: "He died in Auvers-sur-Oise, aged 37." },
+  { q: "In what year did Rembrandt finish The Night Watch?", a: 1642, unit: "year", scale: "abs", tol: 80, fact: "It shows the militia company of Captain Frans Banninck Cocq." },
+  { q: "About how many liters of blood does an adult have?", a: 5, unit: "liters", scale: "log", f: 2, fact: "About 7% of body weight." },
+  { q: "In what year did euro coins and notes come into circulation?", a: 2002, unit: "year", scale: "abs", tol: 25, fact: "On 1 January 2002. As an accounting currency the euro existed from 1999." },
+  { q: "How many people live in Belgium (2024)?", a: 11.8e6, unit: "people", scale: "log", f: 2, fact: "About 11.8 million." },
+  { q: "How fast does the ISS orbit the Earth?", a: 28000, unit: "km/h", scale: "log", f: 3, fact: "It goes around about every 90 minutes." },
+  { q: "At about what altitude does the ISS fly?", a: 400, unit: "km", scale: "log", f: 3, fact: "Air drag slowly pulls it down, so it is boosted back up now and then." },
+  { q: "How many floors does the Burj Khalifa have?", a: 163, unit: "floors", scale: "log", f: 2, fact: "It has almost 60 elevators." },
+  { q: "In what year was the great North Sea flood in the Netherlands?", a: 1953, unit: "year", scale: "abs", tol: 40, fact: "On the night of 31 January 1953. The Delta Works followed." },
+  { q: "In what year did the first iPhone come out?", a: 2007, unit: "year", scale: "abs", tol: 20, fact: "Steve Jobs presented it in January 2007." },
+  { q: "In what year was Google founded?", a: 1998, unit: "year", scale: "abs", tol: 20, fact: "Larry Page and Sergey Brin started it as Stanford students." },
+  { q: "How many people live in the city of Amsterdam (2024)?", a: 930000, unit: "people", scale: "log", f: 2, fact: "About 930,000." },
+  { q: "About how many bicycles are there in the Netherlands?", a: 23e6, unit: "bicycles", scale: "log", f: 3, fact: "More than one bike per person." },
+  { q: "How hot is the surface of the Sun?", a: 5500, unit: "°C", scale: "log", f: 3, fact: "The core is about 15 million °C." },
+  { q: "About how many times does an adult heart beat per day?", a: 100000, unit: "beats", scale: "log", f: 3, fact: "At 70 beats per minute you get just over 100,000." },
+  { q: "How many minutes are in a 365-day year?", a: 525600, unit: "minutes", scale: "log", f: 3, fact: "365 × 24 × 60 = 525,600." },
+  { q: "How deep is the ocean on average?", a: 3700, unit: "meters", scale: "log", f: 2, fact: "About 3.7 km." },
+  { q: "How many teeth does an adult have, wisdom teeth included?", a: 32, unit: "teeth", scale: "log", f: 1.6, fact: "A child has 20 baby teeth." },
+  { q: "How long does sunlight take to reach the Earth?", a: 499, unit: "seconds", scale: "log", f: 2, fact: "About 8 minutes and 20 seconds." },
+  { q: "How old is the universe?", a: 13.8e9, unit: "years", scale: "log", f: 3, fact: "About 13.8 billion years." },
+  { q: "How long is the equator?", a: 40075, unit: "km", scale: "log", f: 2, fact: "The meter was once meant to be one ten-millionth of the distance from pole to equator." },
+  { q: "At what temperature does water boil on top of Mount Everest?", a: 70, unit: "°C", scale: "abs", tol: 30, fact: "Because of the low air pressure, water boils at about 70 °C up there." },
+  { q: "How tall is the Euromast in Rotterdam, including the Euroscoop?", a: 185, unit: "meters", scale: "log", f: 2, fact: "The Euroscoop was added on top in 1970." },
+  { q: "In what year did the Netherlands win the European football championship?", a: 1988, unit: "year", scale: "abs", tol: 30, fact: "In the final against the Soviet Union, Van Basten scored his famous volley." },
+  { q: "In what year was the Dutch East India Company (VOC) founded?", a: 1602, unit: "year", scale: "abs", tol: 100, fact: "It was one of the first companies to sell shares to the public." },
+  { q: "In what year was Rembrandt born?", a: 1606, unit: "year", scale: "abs", tol: 100, fact: "He was born in Leiden." },
+  { q: "What percentage of the Earth's surface is covered by water?", a: 71, unit: "%", scale: "abs", tol: 30, fact: "About 71%, almost all of it salt water." },
+  { q: "What percentage of the Netherlands lies below sea level?", a: 26, unit: "%", scale: "abs", tol: 25, fact: "About a quarter. Without dikes and dunes, around 60% would flood." },
+  { q: "How fast was Usain Bolt at his top speed?", a: 44.7, unit: "km/h", scale: "log", f: 2, fact: "He reached it during his 2009 world record run." },
+  { q: "How long is a football pitch at a World Cup?", a: 105, unit: "meters", scale: "log", f: 2, fact: "FIFA uses 105 by 68 meters for major tournaments." }
 ];
 
-// Zeldzaamheidsvragen: noem één antwoord. Hoe zeldzamer, hoe meer punten.
-// t: 10 Gewoon, 30 Bekend, 60 Scherp, 85 Zeldzaam, 100 Raakpunt.
-// Aliassen met * ervoor tellen als het woord ergens in je antwoord staat.
+// Rarity: name one answer. The rarer, the more points.
+// Points: 10 Common, 30 Known, 60 Sharp, 85 Rare, 100 Bullseye.
+// Aliases starting with * count when the word appears anywhere in your answer.
 const RAR = [
-  { q: "Noem een land dat grenst aan Duitsland.", list: [
-    ["Nederland", 10, ["holland"]], ["Frankrijk", 10], ["België", 30, ["belgie"]], ["Oostenrijk", 30], ["Zwitserland", 30],
-    ["Polen", 60], ["Denemarken", 60], ["Tsjechië", 85, ["tsjechie", "tsjechische republiek", "czechia"]], ["Luxemburg", 100]],
-    reject: { "italie": "Italië grenst niet aan Duitsland; Oostenrijk en Zwitserland zitten ertussen." } },
-  { q: "Noem een planeet in ons zonnestelsel.", list: [
-    ["Mars", 10], ["Aarde", 10, ["de aarde"]], ["Jupiter", 10], ["Saturnus", 30, ["saturn"]], ["Venus", 30],
-    ["Mercurius", 60, ["mercury"]], ["Uranus", 60], ["Neptunus", 85, ["neptune"]]],
-    reject: { "pluto": "Pluto is sinds 2006 een dwergplaneet.", "zon": "De zon is een ster.", "maan": "De maan is een maan." } },
-  { q: "Noem een Nederlandse provincie.", list: [
-    ["Noord-Holland", 10], ["Zuid-Holland", 10], ["Utrecht", 10], ["Noord-Brabant", 30, ["brabant"]], ["Limburg", 30],
-    ["Gelderland", 30], ["Friesland", 30, ["fryslan"]], ["Groningen", 30], ["Zeeland", 60], ["Overijssel", 60],
-    ["Drenthe", 85], ["Flevoland", 100]] },
-  { q: "Noem een land in Zuid-Amerika.", list: [
-    ["Brazilië", 10, ["brazilie"]], ["Argentinië", 10, ["argentinie"]], ["Chili", 30], ["Colombia", 30], ["Peru", 30],
-    ["Suriname", 30], ["Venezuela", 60], ["Ecuador", 60], ["Bolivia", 60], ["Uruguay", 85], ["Paraguay", 85], ["Guyana", 100]],
-    reject: { "frans guyana": "Frans-Guyana is een deel van Frankrijk, geen land.", "mexico": "Mexico ligt in Noord-Amerika." } },
-  { q: "Noem een kleur van de regenboog.", list: [
-    ["Rood", 10], ["Blauw", 10], ["Geel", 10], ["Groen", 10], ["Oranje", 30], ["Violet", 60, ["paars"]], ["Indigo", 100]] },
-  { q: "Noem een edelgas.", list: [
-    ["Helium", 10], ["Neon", 30], ["Argon", 60], ["Krypton", 60], ["Xenon", 85], ["Radon", 100], ["Oganesson", 100]] },
-  { q: "Noem een sterrenbeeld van de dierenriem.", list: [
-    ["Leeuw", 10], ["Schorpioen", 10], ["Ram", 30], ["Stier", 30], ["Tweelingen", 30], ["Vissen", 30],
-    ["Kreeft", 60], ["Maagd", 60], ["Weegschaal", 60], ["Boogschutter", 60], ["Steenbok", 85], ["Waterman", 85]],
-    reject: { "slangendrager": "De Slangendrager ligt wel op de ecliptica, maar hoort niet bij de twaalf tekens." } },
-  { q: "Noem een officiële taal van de Verenigde Naties.", list: [
-    ["Engels", 10], ["Frans", 10], ["Spaans", 30], ["Russisch", 30], ["Chinees", 60, ["mandarijn", "mandarijn chinees"]], ["Arabisch", 85]] },
-  { q: "Noem een Nederlands Waddeneiland.", list: [
+  { q: "Name a country that borders Germany.", list: [
+    ["Netherlands", 10, ["holland", "the netherlands"]], ["France", 10], ["Belgium", 30], ["Austria", 30], ["Switzerland", 30],
+    ["Poland", 60], ["Denmark", 60], ["Czechia", 85, ["czech republic"]], ["Luxembourg", 100]],
+    reject: { "italy": "Italy doesn't border Germany; Austria and Switzerland are in between." } },
+  { q: "Name a planet in our solar system.", list: [
+    ["Mars", 10], ["Earth", 10], ["Jupiter", 10], ["Saturn", 30], ["Venus", 30],
+    ["Mercury", 60], ["Uranus", 60], ["Neptune", 85]],
+    reject: { "pluto": "Pluto has been a dwarf planet since 2006.", "sun": "The Sun is a star.", "moon": "The Moon is a moon." } },
+  { q: "Name a province of the Netherlands.", list: [
+    ["North Holland", 10, ["noord holland"]], ["South Holland", 10, ["zuid holland"]], ["Utrecht", 10], ["North Brabant", 30, ["noord brabant", "brabant"]],
+    ["Limburg", 30], ["Gelderland", 30], ["Friesland", 30, ["fryslan"]], ["Groningen", 30], ["Zeeland", 60], ["Overijssel", 60],
+    ["Drenthe", 85], ["Flevoland", 100]],
+    reject: { "holland": "Holland is two provinces: North and South Holland.", "amsterdam": "Amsterdam is a city, in North Holland." } },
+  { q: "Name a country in South America.", list: [
+    ["Brazil", 10], ["Argentina", 10], ["Chile", 30], ["Colombia", 30], ["Peru", 30],
+    ["Suriname", 60], ["Venezuela", 60], ["Ecuador", 60], ["Bolivia", 60], ["Uruguay", 85], ["Paraguay", 85], ["Guyana", 100]],
+    reject: { "french guiana": "French Guiana is part of France, not a country.", "mexico": "Mexico is in North America.", "panama": "Panama is in Central America." } },
+  { q: "Name a color of the rainbow.", list: [
+    ["Red", 10], ["Blue", 10], ["Yellow", 10], ["Green", 10], ["Orange", 30], ["Violet", 60, ["purple"]], ["Indigo", 100]],
+    reject: { "pink": "Pink isn't one of the seven.", "white": "White light is all of them together." } },
+  { q: "Name a noble gas.", list: [
+    ["Helium", 10], ["Neon", 30], ["Argon", 60], ["Krypton", 60], ["Xenon", 85], ["Radon", 100], ["Oganesson", 100]],
+    reject: { "hydrogen": "Hydrogen is very reactive, so not noble.", "nitrogen": "Nitrogen isn't a noble gas." } },
+  { q: "Name a sign of the zodiac.", list: [
+    ["Leo", 10], ["Scorpio", 10], ["Aries", 30], ["Taurus", 30], ["Gemini", 30], ["Pisces", 30],
+    ["Cancer", 60], ["Virgo", 60], ["Libra", 60], ["Sagittarius", 60], ["Capricorn", 85], ["Aquarius", 85]],
+    reject: { "ophiuchus": "Ophiuchus sits on the ecliptic, but isn't one of the twelve signs." } },
+  { q: "Name an official language of the United Nations.", list: [
+    ["English", 10], ["French", 10], ["Spanish", 30], ["Russian", 30], ["Chinese", 60, ["mandarin"]], ["Arabic", 85]],
+    reject: { "german": "German is not an official UN language.", "portuguese": "Portuguese is not an official UN language." } },
+  { q: "Name a Dutch Wadden Island.", list: [
     ["Texel", 10], ["Terschelling", 30], ["Ameland", 30], ["Vlieland", 60], ["Schiermonnikoog", 60],
     ["Griend", 100], ["Rottumeroog", 100], ["Rottumerplaat", 100], ["Noorderhaaks", 100]] },
-  { q: "Noem een continent.", list: [
-    ["Europa", 10], ["Azië", 10, ["azie"]], ["Afrika", 10], ["Noord-Amerika", 30], ["Zuid-Amerika", 30], ["Amerika", 30],
-    ["Oceanië", 60, ["oceanie", "australie", "australië"]], ["Antarctica", 85, ["antarctis", "zuidpool"]]] },
-  { q: "Noem een instrument dat in een symfonieorkest speelt.", list: [
-    ["Viool", 10], ["Trompet", 10], ["Fluit", 30, ["dwarsfluit"]], ["Cello", 30], ["Klarinet", 30], ["Trombone", 30, ["schuiftrompet"]],
-    ["Piano", 30, ["vleugel"]], ["Contrabas", 60], ["Hobo", 60], ["Hoorn", 60, ["waldhoorn"]], ["Tuba", 60], ["Pauken", 60, ["pauk"]],
-    ["Harp", 60], ["Triangel", 60], ["Grote trom", 60], ["Altviool", 85], ["Fagot", 85], ["Piccolo", 85, ["piccolofluit"]],
-    ["Bekkens", 85, ["bekken", "cimbalen"]], ["Contrafagot", 100], ["Celesta", 100], ["Engelse hoorn", 100], ["Buisklokken", 100]] },
-  { q: "Noem een letter uit het Griekse alfabet.", list: [
-    ["Alfa", 10, ["alpha"]], ["Bèta", 10, ["beta"]], ["Gamma", 30], ["Delta", 30], ["Pi", 30], ["Omega", 30], ["Sigma", 30],
-    ["Lambda", 60], ["Epsilon", 60], ["Theta", 60], ["Mu", 60], ["Phi", 60, ["fi"]], ["Tau", 60],
-    ["Psi", 85], ["Rho", 85], ["Zeta", 85], ["Eta", 85], ["Kappa", 85], ["Chi", 85], ["Nu", 85], ["Xi", 85], ["Omikron", 85, ["omicron"]],
-    ["Ypsilon", 85, ["upsilon"]], ["Jota", 100, ["iota"]]] },
-  { q: "Noem een land van de G7.", list: [
-    ["Verenigde Staten", 10, ["vs", "usa", "amerika"]], ["Duitsland", 10], ["Frankrijk", 30], ["Japan", 30],
-    ["Verenigd Koninkrijk", 30, ["vk", "engeland", "groot brittannie", "uk"]], ["Italië", 60, ["italie"]], ["Canada", 85]],
-    reject: { "rusland": "Rusland zat er tot 2014 bij (G8), maar nu niet meer.", "china": "China is geen lid van de G7." } },
-  { q: "Noem een maand met 31 dagen.", list: [
-    ["Januari", 10], ["December", 10], ["Juli", 30], ["Augustus", 30], ["Maart", 30], ["Mei", 60], ["Oktober", 85]] },
-  { q: "Noem een lid van The Beatles (ooit).", list: [
-    ["John Lennon", 10, ["lennon", "john"]], ["Paul McCartney", 10, ["mccartney", "paul"]], ["Ringo Starr", 30, ["ringo", "starr"]],
-    ["George Harrison", 60, ["harrison", "george"]], ["Pete Best", 100, ["best"]], ["Stuart Sutcliffe", 100, ["sutcliffe", "stuart"]]] },
-  { q: "Noem een kleur van de Olympische ringen.", list: [
-    ["Rood", 10], ["Blauw", 10], ["Geel", 30], ["Groen", 30], ["Zwart", 85]],
-    reject: { "wit": "Wit is de achtergrond van de vlag, geen ring." } },
-  { q: "Noem een van de zeven wereldwonderen van de Oudheid.", list: [
-    ["Piramide van Gizeh", 10, ["*piramide", "*pyramide"]], ["Hangende tuinen van Babylon", 30, ["*hangende tuinen", "*tuinen van babylon"]],
-    ["Kolossus van Rhodos", 30, ["*kolossus", "*colossus", "*kolos"]], ["Vuurtoren van Alexandrië", 60, ["*vuurtoren", "*pharos"]],
-    ["Tempel van Artemis", 85, ["*artemis"]], ["Zeusbeeld van Olympia", 85, ["*zeus"]], ["Mausoleum van Halicarnassus", 100, ["*mausoleum"]]],
-    reject: { "chinese muur": "De Chinese Muur hoort bij de nieuwe zeven wereldwonderen (2007)." } },
-  { q: "Noem een schaakstuk.", list: [
-    ["Koning", 10], ["Dame", 10, ["koningin"]], ["Paard", 30], ["Toren", 30], ["Pion", 60, ["boer"]], ["Loper", 60]] },
-  { q: "Noem een land waar Nederlands een officiële taal is.", list: [
-    ["Nederland", 10], ["België", 30, ["belgie"]], ["Suriname", 60], ["Aruba", 85], ["Curaçao", 85, ["curacao"]], ["Sint Maarten", 100]],
-    reject: { "zuid afrika": "In Zuid-Afrika is Afrikaans officieel, niet Nederlands." } },
-  { q: "Noem een hoofdstad van een Noords land (Scandinavië, Finland of IJsland).", list: [
-    ["Stockholm", 10], ["Oslo", 10], ["Kopenhagen", 30, ["copenhagen"]], ["Helsinki", 30], ["Reykjavik", 60, ["reykjavík"]],
+  { q: "Name a continent.", list: [
+    ["Europe", 10], ["Asia", 10], ["Africa", 10], ["North America", 30], ["South America", 30], ["America", 30, ["the americas"]],
+    ["Oceania", 60, ["australia"]], ["Antarctica", 85]] },
+  { q: "Name an instrument that plays in a symphony orchestra.", list: [
+    ["Violin", 10], ["Trumpet", 10], ["Flute", 30], ["Cello", 30], ["Clarinet", 30], ["Trombone", 30],
+    ["Piano", 30], ["Double bass", 60, ["contrabass", "bass"]], ["Oboe", 60], ["French horn", 60, ["horn"]], ["Tuba", 60], ["Timpani", 60, ["kettle drum", "kettledrum"]],
+    ["Harp", 60], ["Triangle", 60], ["Bass drum", 60], ["Viola", 85], ["Bassoon", 85], ["Piccolo", 85],
+    ["Cymbals", 85, ["cymbal"]], ["Contrabassoon", 100], ["Celesta", 100], ["Cor anglais", 100, ["english horn"]], ["Tubular bells", 100]],
+    reject: { "guitar": "Guitars aren't a standard part of a symphony orchestra.", "saxophone": "The saxophone is only an occasional guest in orchestras." } },
+  { q: "Name a letter of the Greek alphabet.", list: [
+    ["Alpha", 10], ["Beta", 10], ["Gamma", 30], ["Delta", 30], ["Pi", 30], ["Omega", 30], ["Sigma", 30],
+    ["Lambda", 60], ["Epsilon", 60], ["Theta", 60], ["Mu", 60], ["Phi", 60], ["Tau", 60],
+    ["Psi", 85], ["Rho", 85], ["Zeta", 85], ["Eta", 85], ["Kappa", 85], ["Chi", 85], ["Nu", 85], ["Xi", 85], ["Omicron", 85],
+    ["Upsilon", 85, ["ypsilon"]], ["Iota", 100]] },
+  { q: "Name a G7 country.", list: [
+    ["United States", 10, ["usa", "us", "america", "united states of america"]], ["Germany", 10], ["France", 30], ["Japan", 30],
+    ["United Kingdom", 30, ["uk", "great britain", "britain", "england"]], ["Italy", 60], ["Canada", 85]],
+    reject: { "russia": "Russia was in the group until 2014 (G8), but not anymore.", "china": "China isn't a G7 member." } },
+  { q: "Name a month with 31 days.", list: [
+    ["January", 10], ["December", 10], ["July", 30], ["August", 30], ["March", 30], ["May", 60], ["October", 85]],
+    reject: { "june": "June has 30 days.", "september": "September has 30 days.", "april": "April has 30 days.", "november": "November has 30 days.", "february": "February has 28 or 29 days." } },
+  { q: "Name someone who was ever a member of The Beatles.", list: [
+    ["John Lennon", 10, ["lennon"]], ["Paul McCartney", 10, ["mccartney"]], ["Ringo Starr", 30, ["ringo", "starr"]],
+    ["George Harrison", 60, ["harrison"]], ["Pete Best", 100], ["Stuart Sutcliffe", 100, ["sutcliffe"]]],
+    reject: { "yoko ono": "Yoko Ono was never a Beatle." } },
+  { q: "Name a color of the Olympic rings.", list: [
+    ["Red", 10], ["Blue", 10], ["Yellow", 30], ["Green", 30], ["Black", 85]],
+    reject: { "white": "White is the flag's background, not a ring." } },
+  { q: "Name one of the Seven Wonders of the Ancient World.", list: [
+    ["Great Pyramid of Giza", 10, ["*pyramid"]], ["Hanging Gardens of Babylon", 30, ["*hanging gardens", "*gardens of babylon"]],
+    ["Colossus of Rhodes", 30, ["*colossus"]], ["Lighthouse of Alexandria", 60, ["*lighthouse", "*pharos"]],
+    ["Temple of Artemis", 85, ["*artemis"]], ["Statue of Zeus at Olympia", 85, ["*zeus"]], ["Mausoleum at Halicarnassus", 100, ["*mausoleum"]]],
+    reject: { "great wall of china": "The Great Wall is one of the New Seven Wonders (2007).", "colosseum": "The Colosseum is one of the New Seven Wonders (2007)." } },
+  { q: "Name a chess piece.", list: [
+    ["King", 10], ["Queen", 10], ["Knight", 30, ["horse"]], ["Rook", 30, ["castle"]], ["Pawn", 60], ["Bishop", 60]] },
+  { q: "Name a country or territory where Dutch is an official language.", list: [
+    ["Netherlands", 10, ["holland", "the netherlands"]], ["Belgium", 30], ["Suriname", 60], ["Aruba", 85], ["Curaçao", 85, ["curacao"]], ["Sint Maarten", 100, ["saint martin"]]],
+    reject: { "south africa": "South Africa has Afrikaans, not Dutch, as an official language." } },
+  { q: "Name the capital of a Nordic country or territory.", list: [
+    ["Stockholm", 10], ["Oslo", 10], ["Copenhagen", 30], ["Helsinki", 30], ["Reykjavik", 60, ["reykjavík"]],
     ["Tórshavn", 100, ["torshavn"]], ["Mariehamn", 100], ["Nuuk", 100]] }
 ];
