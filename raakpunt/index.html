@@ -304,6 +304,7 @@ details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: Math.abs(n) < 100 ? 3 : 0 }).format(n);
+  const fmtQ = (n, q) => q.unit === "year" ? (n < 0 ? Math.abs(Math.round(n)) + " BC" : String(Math.round(n))) : fmt(n);
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- storage ----------
@@ -331,7 +332,9 @@ details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, 
   function parseNum(raw, unit = "") {
     let s = String(raw).toLowerCase().trim();
     if (!s) return null;
-    let mult = 1;
+    let mult = 1, sign = 1;
+    if (/\s*(b\.?c\.?e?\.?)$/.test(s)) { sign = -1; s = s.replace(/\s*(b\.?c\.?e?\.?)$/, "") }
+    else s = s.replace(/\s*(a\.?d\.?|c\.?e\.?)$/, "");
     const lengthUnit = /meter|^km$|m\/s/.test(unit);
     const words = [[/\s*(billion|bn|b)$/, 1e9], [lengthUnit ? /\s*(million|mn|mil)$/ : /\s*(million|mn|mil|m)$/, 1e6], [/\s*(thousand|k)$/, 1e3]];
     for (const [re, m] of words) if (re.test(s)) { mult = m; s = s.replace(re, ""); break }
@@ -344,8 +347,9 @@ details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, 
       if (one && !/,\d{3}$/.test(s)) { alt = Number(s.replace(",", "")) * mult; s = s.replace(",", ".") }
       else s = s.replace(/,/g, "");
     } else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
-    const n = Number(s) * mult;
+    const n = Number(s) * mult * sign;
     if (!Number.isFinite(n)) return null;
+    if (alt != null) alt *= sign;
     return alt != null && Number.isFinite(alt) && alt !== n ? { n, alt } : { n };
   }
 
@@ -547,7 +551,7 @@ details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, 
     const q = EST[r.i];
     const animate = animateNext; animateNext = false;
     stage.innerHTML = `<section class="round">${head("Estimate")}
-      <h1 class="q">${q.q}</h1><div class="unit">Answer in ${q.unit} · one throw</div>
+      <h1 class="q">${q.q}</h1><div class="unit">${q.unit === "year" ? "Answer with a year" : "Answer in " + q.unit} · one throw</div>
       <div class="board-wrap" id="boardWrap">${board(r.done ? { c: closeness(q, r.guess) } : null)}</div>
       ${r.done ? estResult(r, q) : `<form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" inputmode="decimal" placeholder="Your guess" aria-label="Your guess in ${q.unit}"></div><button class="btn" id="go">Throw</button></form>
       <div id="sg"></div>`}
@@ -576,7 +580,7 @@ details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, 
       e.preventDefault();
       const p = parseNum(inp.value, q.unit);
       if (!p) { shake(inp); toast("Type a number, like 1,500 or 2.5 million"); return }
-      if (p.alt != null) return askSuggest(sg, `Did you mean <b>${fmt(p.n)}</b> or <b>${fmt(p.alt)}</b>?`, [fmt(p.n), fmt(p.alt)], (i) => commit(i ? p.alt : p.n));
+      if (p.alt != null) return askSuggest(sg, `Did you mean <b>${fmtQ(p.n, q)}</b> or <b>${fmtQ(p.alt, q)}</b>?`, [fmtQ(p.n, q), fmtQ(p.alt, q)], (i) => commit(i ? p.alt : p.n));
       commit(p.n);
     };
     inp.focus({ preventScroll: true });
@@ -585,7 +589,7 @@ details.all .reveal { margin-top: 6px; grid-template-columns: repeat(auto-fill, 
     const c = closeness(q, r.guess);
     const dir = r.guess === q.a ? "Spot on." : r.guess < q.a ? "The answer was higher." : "The answer was lower.";
     return `<div class="result"><div class="row">
-        <div><div class="kind">The answer</div><div class="answer">${fmt(q.a)} ${q.unit}</div><div class="yours">You said ${fmt(r.guess)} · ${Math.round(c * 100)}% on target</div></div>
+        <div><div class="kind">The answer</div><div class="answer">${q.unit === "year" ? fmtQ(q.a, q) : fmt(q.a) + " " + q.unit}</div><div class="yours">You said ${fmtQ(r.guess, q)} · ${Math.round(c * 100)}% on target</div></div>
         <div class="score" id="scoreBox"><div class="pts">+0</div><span class="lab">Cold</span></div></div>
       <div class="meter"><i></i></div>
       <p>${dir} ${q.fact}</p></div>
