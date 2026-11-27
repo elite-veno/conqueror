@@ -169,6 +169,36 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
 .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 16px); transform: translate(-50%, -20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 50 }
 .toast.on { opacity: 1; transform: translate(-50%, 0) }
 .spark { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 40 }
+/* cleaner */
+header { border-bottom: 1px solid var(--line) }
+.modes { border: 0 }
+.pips { gap: 4px }
+.pip { height: 6px; border: 0; border-radius: 3px; background: var(--line); font-size: 0; transition: background .4s }
+.pip.cur { background: var(--ink) }
+.result { border: 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 30px -14px rgba(0,0,0,.3) }
+.field input { border-width: 1.5px; border-color: var(--line); transition: border-color .15s }
+.field input:focus { border-color: var(--ink); outline: none }
+.kind { letter-spacing: .08em }
+.unit { font-size: 14px }
+.meter { height: 8px; border-radius: 4px }
+.meter i { top: -6px; height: 20px }
+.btn:active { transform: scale(.96) }
+
+/* effects */
+.score .pts { display: inline-block; transform-origin: 70% 60% }
+.score .pts.glow { text-shadow: 0 0 28px var(--sc) }
+.slam { animation: slam .5s cubic-bezier(.2,1.7,.4,1) }
+@keyframes slam { 0% { transform: scale(1.7) } 100% { transform: scale(1) } }
+.pop { animation: pop .28s ease-out }
+@keyframes pop { 0% { transform: scale(1.4) } 100% { transform: scale(1) } }
+.shock { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--sc); pointer-events: none; z-index: 3 }
+.chunk { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 3 }
+.callout { position: absolute; left: 50%; top: 50%; font-family: var(--display); font-weight: 800; font-size: clamp(30px, 9vw, 44px); letter-spacing: -0.02em; color: #fff; padding: 4px 16px 6px; border-radius: 12px; background: var(--sc); white-space: nowrap; z-index: 4; pointer-events: none; box-shadow: 0 6px 0 rgba(0,0,0,.22); transform: translate(-50%, -50%) }
+#after .btn { animation: rise .35s ease-out }
+@keyframes rise { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: 1 } }
+.icon-btn.muted svg .wave { display: none }
+.icon-btn.muted svg .slash { display: inline }
+.icon-btn svg .slash { display: none }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 @media (max-width: 420px) { .btn { padding: 0 14px } .score .pts { font-size: 44px } }
 </style>
@@ -182,6 +212,7 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
       <div>Raakpunt<small id="dayLabel">#—</small></div>
     </div>
     <div class="tools">
+      <button class="icon-btn" id="btnSound" title="Sound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="slash" d="M16 9l6 6M22 9l-6 6"/></svg></button>
       <button class="icon-btn" id="btnArchive" title="Archive" aria-label="Archive"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></button>
       <button class="icon-btn" id="btnStats" title="Statistics" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
       <button class="icon-btn" id="btnHelp" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01"/></svg></button>
@@ -413,7 +444,6 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     let s = `<svg viewBox="-112 -112 224 224" role="img" aria-label="Dartboard">`;
     s += `<circle r="110" fill="var(--ink)"/>`;
     BANDS.forEach((c, i) => { s += `<circle r="${radius(c).toFixed(2)}" fill="${fills[i]}" stroke="var(--ink)" stroke-width="1"/>` });
-    for (let a = 0; a < 20; a++) { const t = a * Math.PI / 10 + Math.PI / 20; s += `<line x1="${(radius(.85) * Math.cos(t)).toFixed(1)}" y1="${(radius(.85) * Math.sin(t)).toFixed(1)}" x2="${(100 * Math.cos(t)).toFixed(1)}" y2="${(100 * Math.sin(t)).toFixed(1)}" stroke="var(--ink)" stroke-opacity=".18" stroke-width=".8"/>` }
     s += `<circle r="${radius(.98).toFixed(2)}" fill="var(--red)" stroke="var(--ink)" stroke-width="1"/>`;
     if (hit && hit.c > 0) {
       const lo = BANDS.filter(b => b <= hit.c).pop(), hi = BANDS.find(b => b > hit.c);
@@ -438,7 +468,9 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     d.innerHTML = DART;
     wrap.appendChild(d);
     const rest = "rotate(-34deg)";
-    if (!animate || reduced()) { d.style.transform = rest; onLand && onLand(false); return }
+    if (!animate) { d.style.transform = rest; onLand && onLand(false); return }
+    sfx.whoosh();
+    if (reduced()) { d.style.transform = rest; sfx.thud(); onLand && onLand(true); return }
     const fly = d.animate([
       { transform: "rotate(-34deg) translate(340%, 0) scale(1.9)", opacity: 0 },
       { transform: "rotate(-34deg) translate(160%, 0) scale(1.35)", opacity: 1, offset: .45 },
@@ -446,6 +478,8 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     ], { duration: 520, easing: "cubic-bezier(.45,.05,.9,.6)", fill: "forwards" });
     fly.onfinish = () => {
       wrap.classList.add("thud");
+      sfx.thud();
+      impact(wrap, d.style.left, d.style.top, hit.col, hit.c);
       d.animate([{ transform: "rotate(-34deg)" }, { transform: "rotate(-29deg)" }, { transform: "rotate(-37deg)" }, { transform: "rotate(-32.5deg)" }, { transform: rest }], { duration: 420, easing: "ease-out", fill: "forwards" });
       const fl = wrap.querySelector("#flash"); if (fl) fl.classList.add("ring-flash");
       onLand && onLand(true);
@@ -454,18 +488,25 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
   // Count the score up, recoloring as it passes each band.
   function countUp(box, pts, colorFor, labelFor, animate, done) {
     const el = box.querySelector(".pts"), lab = box.querySelector(".lab"), meter = box.closest(".result").querySelector(".meter i");
-    const set = (v) => {
+    let lastLab = null, lastTick = 0;
+    const set = (v, fx) => {
       el.textContent = "+" + Math.round(v);
       box.style.setProperty("--sc", `var(${colorFor(v)})`);
-      lab.textContent = labelFor(v);
+      const L = labelFor(v);
+      if (L !== lastLab) { lab.textContent = L; if (fx && lastLab !== null) { lab.classList.remove("pop"); void lab.offsetWidth; lab.classList.add("pop"); sfx.band(v) } lastLab = L }
+      if (fx && v - lastTick >= 4) { lastTick = v; sfx.tick(v) }
       if (meter) meter.style.left = Math.min(100, v) + "%";
     };
-    if (!animate || reduced()) { set(pts); done && done(); return }
+    const finish = () => {
+      if (animate) { el.classList.add("slam"); if (pts >= 65) el.classList.add("glow"); sfx.win(pts) }
+      done && done();
+    };
+    if (!animate || reduced()) { set(pts, false); finish(); return }
     const t0 = performance.now(), dur = 500 + pts * 9;
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      set(pts * e);
-      if (k < 1) requestAnimationFrame(step); else done && done();
+      set(pts * e, true);
+      if (k < 1) requestAnimationFrame(step); else finish();
     };
     requestAnimationFrame(step);
   }
@@ -482,18 +523,19 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     const q = EST[r.i];
     const animate = animateNext; animateNext = false;
     stage.innerHTML = `<section class="round">${head("Estimate")}
-      <h1 class="q">${q.q}</h1><div class="unit">Answer in ${q.unit}</div>
+      <h1 class="q">${q.q}</h1><div class="unit">Answer in ${q.unit} · one throw</div>
       <div class="board-wrap" id="boardWrap">${board(r.done ? { c: closeness(q, r.guess) } : null)}</div>
       ${r.done ? estResult(r, q) : `<form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" inputmode="decimal" placeholder="Your guess" aria-label="Your guess in ${q.unit}"></div><button class="btn" id="go">Throw</button></form>
-      <div id="sg"></div><div class="hint">One throw only: your first guess is final.</div>`}
+      <div id="sg"></div>`}
       </section>`;
     if (r.done) {
       const wrap = $("#boardWrap"), c = closeness(q, r.guess), box = $("#scoreBox"), after = $("#after");
       if (animate) { box.style.visibility = "hidden"; after.style.visibility = "hidden" }
-      placeDart(wrap, { c, seed: r.i + (game.day || 0) }, animate, (anim) => {
+      placeDart(wrap, { c, seed: r.i + (game.day || 0), col: heat(c)[1] }, animate, (anim) => {
         box.style.visibility = "";
         countUp(box, r.pts, v => heat(v / 100)[1], v => heat(v / 100)[0], anim, () => {
           after.style.visibility = "";
+          if (anim && c >= .65) callout(wrap, heat(c)[0] + "!", heat(c)[1]);
           if (anim && c >= .98) burst();
           bindNext();
         });
@@ -536,7 +578,6 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     stage.innerHTML = `<section class="round">${head("Rare")}
       <h1 class="q">${q.q}</h1><div class="unit">One answer. The rarer, the more points.</div>
       ${r.done ? `<div class="board-wrap" id="boardWrap">${board(r.pick != null ? { c: r.pts / 100 } : null)}</div>${rarResult(r, q)}` : `
-      <div class="tiers">${Object.entries(TIERS).map(([p, [n, c]]) => `<span class="chip" style="--tc:var(${c})">${n} ${p}</span>`).join("")}</div>
       <div class="timer" id="tm"><i id="tmb"></i></div><div class="secs"><span id="secs"></span><span>${q.list.length} correct answers</span></div>
       <form class="guess" id="f" autocomplete="off"><div class="field"><input id="in" placeholder="Your answer" aria-label="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false"></div><button class="btn" id="go">Throw</button></form>
       <div id="sg"></div><div class="msg" id="msg"></div>`}
@@ -545,10 +586,11 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
       const box = $("#scoreBox"), after = $("#after");
       if (r.pick == null) { countUp(box, 0, () => "--cold", () => "Time's up", false); bindNext(); return }
       if (animate) { box.style.visibility = "hidden"; after.style.visibility = "hidden" }
-      placeDart($("#boardWrap"), { c: r.pts / 100, seed: r.i * 3 + 1 }, animate, (anim) => {
+      placeDart($("#boardWrap"), { c: r.pts / 100, seed: r.i * 3 + 1, col: tierOf(r.pts)[1] }, animate, (anim) => {
         box.style.visibility = "";
         countUp(box, r.pts, v => tierOf(Math.max(10, v))[1], v => tierOf(Math.max(10, v))[0], anim, () => {
           after.style.visibility = "";
+          if (anim && r.pts >= 60) callout($("#boardWrap"), tierOf(r.pts)[0] + "!", tierOf(r.pts)[1]);
           if (anim && r.pts >= 85) burst();
           bindNext();
         });
@@ -718,6 +760,76 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     }
   }
 
+  // ---------- sound ----------
+  let actx = null;
+  function audio() {
+    if (store.mute) return null;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx } catch (e) { return null }
+  }
+  function tone(freq, dur, type = "sine", vol = .15, when = 0, slideTo) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(dur, vol, f0, f1) {
+    const a = audio(); if (!a) return;
+    const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    s.buffer = buf; f.type = "bandpass"; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .75); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f).connect(g).connect(a.destination); s.start();
+  }
+  const sfx = {
+    whoosh: () => noise(.5, .22, 300, 2600),
+    thud: () => { tone(150, .2, "triangle", .45, 0, 55); noise(.09, .3, 2000, 500) },
+    tick: (v) => tone(320 + v * 9, .04, "square", .035),
+    band: (v) => tone(480 + v * 9, .14, "triangle", .14),
+    win: (v) => {
+      const notes = v >= 98 ? [523, 659, 784, 1047, 1319, 1568] : v >= 85 ? [523, 659, 784, 1047] : v >= 65 ? [523, 659, 784] : v >= 40 ? [523, 659] : v >= 15 ? [440] : [];
+      notes.forEach((n, i) => tone(n, .3, "triangle", .13, i * .075));
+      if (v < 15) tone(260, .35, "sine", .12, 0, 140);
+    }
+  };
+  function syncSound() { $("#btnSound").classList.toggle("muted", !!store.mute) }
+
+  // ---------- impact effects ----------
+  function impact(wrap, left, top, col, c) {
+    try { navigator.vibrate && navigator.vibrate(c >= .85 ? [25, 40, 70] : 25) } catch (e) {}
+    if (reduced()) return;
+    const sh = document.createElement("div");
+    sh.className = "shock"; sh.style.left = left; sh.style.top = top; sh.style.setProperty("--sc", `var(${col})`);
+    wrap.appendChild(sh);
+    sh.animate([{ transform: "translate(-50%,-50%) scale(.15)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(2.8)", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.1,.8,.3,1)" }).onfinish = () => sh.remove();
+    const n = 8 + Math.round(c * 26), cols = [col, col, "--ink", "--sisal"];
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("i");
+      p.className = "chunk"; p.style.left = left; p.style.top = top; p.style.background = `var(${cols[i % cols.length]})`;
+      wrap.appendChild(p);
+      const a = Math.random() * Math.PI * 2, v = (25 + Math.random() * 60) * (.7 + c);
+      p.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * v}px), calc(-50% + ${Math.sin(a) * v + 30}px)) scale(.3) rotate(${Math.random() * 540}deg)`, opacity: 0 }], { duration: 500 + Math.random() * 400, easing: "cubic-bezier(.15,.7,.4,1)" }).onfinish = () => p.remove();
+    }
+    const k = .4 + c;
+    $(".wrap").animate([{ transform: "none" }, { transform: `translate(${-4 * k}px, ${3 * k}px)` }, { transform: `translate(${4 * k}px, ${-2 * k}px)` }, { transform: `translate(${-2 * k}px, ${k}px)` }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
+  function callout(wrap, text, col) {
+    const el = document.createElement("div");
+    el.className = "callout"; el.textContent = text; el.style.setProperty("--sc", `var(${col})`);
+    wrap.appendChild(el);
+    if (reduced()) { setTimeout(() => el.remove(), 1300); return }
+    el.animate([
+      { transform: "translate(-50%,-50%) scale(.2) rotate(-14deg)", opacity: 0 },
+      { transform: "translate(-50%,-50%) scale(1.18) rotate(3deg)", opacity: 1, offset: .3 },
+      { transform: "translate(-50%,-50%) scale(1) rotate(-3deg)", opacity: 1, offset: .45 },
+      { transform: "translate(-50%,-50%) scale(1) rotate(-3deg)", opacity: 1, offset: .82 },
+      { transform: "translate(-50%,-90%) scale(.9) rotate(-3deg)", opacity: 0 }
+    ], { duration: 1700, easing: "ease-out" }).onfinish = () => el.remove();
+  }
+
   // ---------- start ----------
   function boot() {
     load();
@@ -725,6 +837,8 @@ dialog::backdrop { background: rgba(10, 15, 12, .55) }
     document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
     document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close() }));
     $("#btnHelp").onclick = () => $("#dlgHelp").showModal();
+    syncSound();
+    $("#btnSound").onclick = () => { store.mute = !store.mute; save(); syncSound(); toast(store.mute ? "Sound off" : "Sound on") };
     $("#btnStats").onclick = openStats;
     $("#btnArchive").onclick = openArchive;
     $("#modeDaily").onclick = () => { if (isUnl()) startDaily(todayIdx(), true) };
